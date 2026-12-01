@@ -74,6 +74,22 @@ export {
   type UpdateCardInput,
 } from './data/cardsRepo';
 
+export {
+  appendCardPage,
+  cardStatusKind,
+  cardStatusLabel,
+  formatSubjectCardCounts,
+  hasMoreCards,
+  SUBJECT_CARDS_PAGE_SIZE,
+  type CardStatusInput,
+  type CardStatusKind,
+} from './logic/cardStatus';
+
+export {
+  openCardEditor,
+  type OpenCardEditorParams,
+} from './api/openCardEditor';
+
 export { useCardCounts, useCardStats, useDueCount } from './data/hooks';
 export { setupCardsListeners, useCardsStore } from './store/cardsStore';
 
