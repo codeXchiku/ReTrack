@@ -12,11 +12,12 @@ import {
   type CardValidationError,
   validateCard,
 } from '../logic/validateCard';
+import { MASTERED_INTERVAL_DAYS } from '../logic/scheduler';
 
 const CARD_COLUMNS =
   'id, subject_id, front, back, ease, interval_days, reps, lapses, due_at, introduced_at, last_reviewed_at, created_at, updated_at';
 
-export const MASTERED_INTERVAL_DAYS = 21;
+export { MASTERED_INTERVAL_DAYS };
 
 export type CardRepoError = CardValidationError | 'not_found';
 
