@@ -1,13 +1,12 @@
-import { showToast } from '@/core/ui';
+import { navigateToScreen } from '@/core/navigation';
 
 export type OpenCardEditorParams =
   | { mode: 'create'; subjectId?: string }
   | { mode: 'edit'; cardId: string };
 
 /**
- * Opens the flashcard editor modal/screen.
- * Stub implementation until SD-020.
+ * Opens the root-stack CardEditor modal screen from anywhere in the app.
  */
-export function openCardEditor(_params: OpenCardEditorParams): void {
-  showToast('Editor arrives in the next step');
+export function openCardEditor(params: OpenCardEditorParams): void {
+  navigateToScreen('CardEditor', params);
 }

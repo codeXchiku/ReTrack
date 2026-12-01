@@ -22,7 +22,7 @@ import { eventBus } from '@/core/events';
 import { spacing, useTheme } from '@/core/theme';
 import { endOfDay } from '@/core/time';
 import { EmptyState, Screen, Text } from '@/core/ui';
-import { ChevronIcon } from '@/core/ui/icons';
+import { ChevronIcon, PlusIcon } from '@/core/ui/icons';
 import { useSubject } from '@/features/subjects';
 import { openCardEditor } from '../api/openCardEditor';
 import {
@@ -277,6 +277,18 @@ export function SubjectCardsScreen(): React.JSX.Element {
             {headerTitle}
           </Text>
         </View>
+
+        {Boolean(subject) && (
+          <Pressable
+            onPress={handleAddCard}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Add card"
+            style={styles.addButton}
+          >
+            <PlusIcon size={24} color={tokens.colors.primary} />
+          </Pressable>
+        )}
       </View>
 
       {loading ? (
@@ -349,6 +361,12 @@ const styles = StyleSheet.create({
     height: 44,
     justifyContent: 'center',
     alignItems: 'flex-start',
+  },
+  addButton: {
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
   },
   headerTitleGroup: {
     flex: 1,
