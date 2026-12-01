@@ -330,6 +330,25 @@ export async function countIntroducedSince(
 }
 
 /**
+ * Returns the earliest upcoming due_at timestamp strictly after `afterMs`,
+ * or null if no future introduced card exists.
+ */
+export async function getNextDueAt(
+  afterMs: number,
+  db?: Db,
+): Promise<number | null> {
+  const database = db ?? getDb();
+  const row = await database.queryOne<{ nextDueAt: number | null }>(
+    'SELECT MIN(due_at) AS nextDueAt FROM cards WHERE introduced_at IS NOT NULL AND due_at > ?;',
+    [afterMs],
+  );
+  if (!row || row.nextDueAt === null || row.nextDueAt === undefined) {
+    return null;
+  }
+  return Number(row.nextDueAt);
+}
+
+/**
  * Atomically updates a card's scheduling state (setting introduced_at only if previously null)
  * and appends a review history row inside one database transaction.
  */
