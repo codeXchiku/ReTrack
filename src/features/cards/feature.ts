@@ -1,5 +1,6 @@
 import type { FeatureManifest } from '@/core/registry/types';
 import { CardsIcon } from '@/core/ui';
+import { CardEditorScreen } from './screens/CardEditorScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { SubjectCardsScreen } from './screens/SubjectCardsScreen';
@@ -12,6 +13,16 @@ export const manifest: FeatureManifest = {
       name: 'SubjectCards',
       component: SubjectCardsScreen,
       options: { title: 'Cards' },
+    },
+    {
+      name: 'CardEditor',
+      component: CardEditorScreen,
+      options: {
+        presentation: 'transparentModal',
+        animation: 'fade',
+        headerShown: false,
+        gestureEnabled: false,
+      },
     },
   ],
   init: async () => {

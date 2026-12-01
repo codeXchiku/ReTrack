@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { type ComponentRef, type Ref, useState } from 'react';
 import {
   type KeyboardTypeOptions,
+  type ReturnKeyTypeOptions,
   type StyleProp,
   StyleSheet,
   TextInput,
@@ -11,6 +12,8 @@ import {
 import { useTheme } from '@/core/theme';
 import { Text } from './Text';
 
+export type TextFieldRef = ComponentRef<typeof TextInput>;
+
 export type TextFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
@@ -20,11 +23,18 @@ export type TextFieldProps = {
   numberOfLines?: number;
   error?: string;
   maxLength?: number;
+  enforceMaxLength?: boolean;
   keyboardType?: KeyboardTypeOptions;
+  returnKeyType?: ReturnKeyTypeOptions;
+  submitBehavior?: 'submit' | 'blurAndSubmit' | 'newline';
+  onSubmitEditing?: () => void;
+  onBlur?: () => void;
+  inputRef?: Ref<TextFieldRef>;
   accessibilityLabel?: string;
   autoFocus?: boolean;
   secureTextEntry?: boolean;
   style?: StyleProp<ViewStyle>;
+  inputContainerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
 };
 
@@ -40,11 +50,18 @@ export function TextField({
   numberOfLines = 1,
   error,
   maxLength,
+  enforceMaxLength = true,
   keyboardType,
+  returnKeyType,
+  submitBehavior,
+  onSubmitEditing,
+  onBlur,
+  inputRef,
   accessibilityLabel,
   autoFocus,
   secureTextEntry,
   style,
+  inputContainerStyle,
   inputStyle,
 }: TextFieldProps): React.JSX.Element {
   const { tokens } = useTheme();
@@ -78,21 +95,29 @@ export function TextField({
             borderColor,
             borderRadius: tokens.radii.md,
           },
+          inputContainerStyle,
         ]}
       >
         <TextInput
+          ref={inputRef}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={tokens.colors.textMuted}
           multiline={multiline}
           numberOfLines={multiline ? numberOfLines : 1}
-          maxLength={maxLength}
+          maxLength={enforceMaxLength ? maxLength : undefined}
           keyboardType={keyboardType}
+          returnKeyType={returnKeyType}
+          submitBehavior={submitBehavior}
+          onSubmitEditing={onSubmitEditing}
           autoFocus={autoFocus}
           secureTextEntry={secureTextEntry}
           onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onBlur={() => {
+            setIsFocused(false);
+            onBlur?.();
+          }}
           accessibilityLabel={accessibilityLabel ?? label ?? placeholder}
           style={[
             styles.input,
@@ -118,7 +143,15 @@ export function TextField({
         {maxLength !== undefined && (
           <Text
             variant="caption"
-            style={[styles.counter, { color: tokens.colors.textMuted }]}
+            style={[
+              styles.counter,
+              {
+                color:
+                  value.length > maxLength
+                    ? tokens.colors.danger
+                    : tokens.colors.textMuted,
+              },
+            ]}
           >
             {value.length}/{maxLength}
           </Text>

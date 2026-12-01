@@ -26,6 +26,19 @@ export {
 } from './logic/validateCard';
 
 export {
+  createInitialFormState,
+  hasDuplicateFront,
+  isCardEditorDirty,
+  resetAfterSaveAndNext,
+  resolveDefaultSubjectId,
+  validateCardEditorForm,
+  type CardEditorErrors,
+  type CardEditorFormState,
+  type CardEditorMode,
+  type CardEditorValidationResult,
+} from './logic/cardEditorForm';
+
+export {
   DAY_MS,
   formatInterval,
   HOUR_MS,

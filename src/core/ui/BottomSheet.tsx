@@ -24,12 +24,15 @@ export type BottomSheetProps = {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  inline?: boolean;
+  snapResetSignal?: number;
 };
 
 const DISMISS_THRESHOLD = 120;
 
 /**
- * Modal-less bottom sheet with dimmed backdrop, drag-down dismissal, and keyboard avoidance.
+ * Bottom sheet with dimmed backdrop, drag-down dismissal, and keyboard avoidance.
+ * Supports optional `inline` rendering inside a transparentModal navigation screen.
  */
 export function BottomSheet({
   visible,
@@ -37,6 +40,8 @@ export function BottomSheet({
   children,
   style,
   accessibilityLabel = 'Bottom sheet',
+  inline = false,
+  snapResetSignal = 0,
 }: BottomSheetProps): React.JSX.Element | null {
   const { tokens } = useTheme();
   const [isRendered, setIsRendered] = useState(visible);
@@ -75,6 +80,15 @@ export function BottomSheet({
     }
   }, [visible, isRendered, translateY, backdropOpacity]);
 
+  useEffect(() => {
+    if (visible && snapResetSignal > 0) {
+      translateY.value = withTiming(0, {
+        duration: 200,
+        reduceMotion: ReduceMotion.System,
+      });
+    }
+  }, [snapResetSignal, visible, translateY]);
+
   const panGesture = Gesture.Pan()
     .onUpdate(e => {
       if (e.translationY > 0) {
@@ -104,6 +118,62 @@ export function BottomSheet({
     return null;
   }
 
+  const sheetBody = (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {/* Dimmed backdrop */}
+      <Animated.View
+        style={[styles.backdrop, animatedBackdropStyle]}
+        pointerEvents="auto"
+      >
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss bottom sheet"
+        />
+      </Animated.View>
+
+      {/* Sheet content wrapped in KeyboardAvoidingView */}
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={styles.keyboardContainer}
+        pointerEvents="box-none"
+      >
+        <Animated.View
+          accessibilityLabel={accessibilityLabel}
+          style={[
+            styles.sheet,
+            animatedSheetStyle,
+            {
+              backgroundColor: tokens.colors.surface,
+              borderTopLeftRadius: tokens.radii.lg,
+              borderTopRightRadius: tokens.radii.lg,
+              borderColor: tokens.colors.border,
+            },
+            style,
+          ]}
+        >
+          {/* Grab handle — drag down from here to dismiss without blocking inner ScrollViews */}
+          <GestureDetector gesture={panGesture}>
+            <Animated.View style={styles.handleContainer} collapsable={false}>
+              <View
+                style={[
+                  styles.handle,
+                  { backgroundColor: tokens.colors.surfaceAlt },
+                ]}
+              />
+            </Animated.View>
+          </GestureDetector>
+          {children}
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+
+  if (inline) {
+    return sheetBody;
+  }
+
   return (
     <Modal
       transparent
@@ -112,55 +182,7 @@ export function BottomSheet({
       animationType="none"
       statusBarTranslucent
     >
-      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        {/* Dimmed backdrop */}
-        <Animated.View
-          style={[styles.backdrop, animatedBackdropStyle]}
-          pointerEvents="auto"
-        >
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss bottom sheet"
-          />
-        </Animated.View>
-
-        {/* Sheet content wrapped in KeyboardAvoidingView */}
-        <KeyboardAvoidingView
-          behavior="padding"
-          style={styles.keyboardContainer}
-          pointerEvents="box-none"
-        >
-          <GestureDetector gesture={panGesture}>
-            <Animated.View
-              accessibilityLabel={accessibilityLabel}
-              style={[
-                styles.sheet,
-                animatedSheetStyle,
-                {
-                  backgroundColor: tokens.colors.surface,
-                  borderTopLeftRadius: tokens.radii.lg,
-                  borderTopRightRadius: tokens.radii.lg,
-                  borderColor: tokens.colors.border,
-                },
-                style,
-              ]}
-            >
-              {/* Grab handle */}
-              <View style={styles.handleContainer}>
-                <View
-                  style={[
-                    styles.handle,
-                    { backgroundColor: tokens.colors.surfaceAlt },
-                  ]}
-                />
-              </View>
-              {children}
-            </Animated.View>
-          </GestureDetector>
-        </KeyboardAvoidingView>
-      </View>
+      {sheetBody}
     </Modal>
   );
 }
@@ -185,7 +207,8 @@ const styles = StyleSheet.create({
   },
   handleContainer: {
     width: '100%',
-    height: 24,
+    height: 36,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
