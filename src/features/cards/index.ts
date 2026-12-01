@@ -77,6 +77,7 @@ export {
   getCardStats,
   getDueCards,
   getNewCards,
+  getNextDueAt,
   listBySubject,
   recordReview,
   updateCard,
@@ -86,6 +87,31 @@ export {
   type ListCardsOptions,
   type UpdateCardInput,
 } from './data/cardsRepo';
+
+export {
+  cardToRow,
+  formatNextDueText,
+  formatReviewCountsSummary,
+  previewCounts,
+  rowToCard,
+  toSchedState,
+  type PreviewCountsInput,
+  type PreviewCountsResult,
+} from './logic/reviewQueue';
+
+export {
+  ReviewSession,
+  type ReviewSessionProps,
+} from './components/ReviewSession';
+
+export {
+  createReviewSessionStore,
+  useReviewSessionStore,
+  type BeginReviewOptions,
+  type ReviewSessionDeps,
+  type ReviewSessionState,
+  type ReviewSessionStatus,
+} from './store/reviewSessionStore';
 
 export {
   appendCardPage,
