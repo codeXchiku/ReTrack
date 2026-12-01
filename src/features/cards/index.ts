@@ -26,6 +26,33 @@ export {
 } from './logic/validateCard';
 
 export {
+  DAY_MS,
+  formatInterval,
+  HOUR_MS,
+  isMastered,
+  MASTERED_INTERVAL_DAYS,
+  MAX_EASE,
+  MIN_EASE,
+  MINUTE_MS,
+  previewIntervals,
+  RELEARN_MS,
+  schedule,
+  START_EASE,
+  type IntervalPreviews,
+  type SchedResult,
+  type SchedState,
+} from './logic/scheduler';
+
+export {
+  buildQueue,
+  dailyNewLimit,
+  requeueForgotten,
+  sessionSummary,
+  type BuildQueueInput,
+  type SessionSummary,
+} from './logic/queue';
+
+export {
   clearAllCards,
   countDue,
   countIntroducedSince,
@@ -38,7 +65,6 @@ export {
   getDueCards,
   getNewCards,
   listBySubject,
-  MASTERED_INTERVAL_DAYS,
   recordReview,
   updateCard,
   type CardRepoError,
