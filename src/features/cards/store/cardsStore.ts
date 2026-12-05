@@ -2,12 +2,19 @@ import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { eventBus } from '@/core/events';
 import { endOfDay, startOfDay, today } from '@/core/time';
-import { countDue, countsBySubject, getCardStats } from '../data/cardsRepo';
+import {
+  countDue,
+  countIntroducedSince,
+  countsBySubject,
+  getCardStats,
+} from '../data/cardsRepo';
+import { previewCounts } from '../logic/reviewQueue';
 import type { CardStats, SubjectCardCounts } from '../logic/types';
 
 export interface CardsStoreState {
   countsBySubject: SubjectCardCounts[];
   dueCount: number;
+  availableNewCount: number;
   stats: CardStats;
   revision: number;
   status: 'idle' | 'loading' | 'ready';
@@ -17,6 +24,7 @@ export interface CardsStoreState {
 export const useCardsStore = create<CardsStoreState>((set, get) => ({
   countsBySubject: [],
   dueCount: 0,
+  availableNewCount: 0,
   stats: { total: 0, mastered: 0, reviewedToday: 0 },
   revision: 0,
   status: 'idle',
@@ -28,15 +36,24 @@ export const useCardsStore = create<CardsStoreState>((set, get) => ({
       const startMs = startOfDay(now);
       const endMs = endOfDay(now);
 
-      const [counts, due, stats] = await Promise.all([
+      const [counts, due, stats, introducedToday] = await Promise.all([
         countsBySubject(endMs),
         countDue(endMs),
         getCardStats(startMs),
+        countIntroducedSince(startMs),
       ]);
+
+      const rawNew = counts.reduce((sum, item) => sum + item.new, 0);
+      const preview = previewCounts({
+        dueCount: due,
+        newCount: rawNew,
+        newIntroducedToday: introducedToday,
+      });
 
       set({
         countsBySubject: counts,
         dueCount: due,
+        availableNewCount: preview.newCards,
         stats,
         revision: get().revision + 1,
         status: 'ready',

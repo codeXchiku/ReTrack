@@ -1,7 +1,9 @@
 import type { FeatureManifest } from '@/core/registry/types';
 import { CardsIcon } from '@/core/ui';
+import { BreakReviewCard } from './components/BreakReviewCard';
 import { CardEditorScreen } from './screens/CardEditorScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
+import { QuickReviewScreen } from './screens/QuickReviewScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { SubjectCardsScreen } from './screens/SubjectCardsScreen';
 import { setupCardsListeners, useCardsStore } from './store/cardsStore';
@@ -15,6 +17,14 @@ export const manifest: FeatureManifest = {
       options: { title: 'Cards' },
     },
     {
+      name: 'QuickReview',
+      component: QuickReviewScreen,
+      options: {
+        presentation: 'card',
+        headerShown: false,
+      },
+    },
+    {
       name: 'CardEditor',
       component: CardEditorScreen,
       options: {
@@ -25,6 +35,15 @@ export const manifest: FeatureManifest = {
       },
     },
   ],
+  slots: {
+    'focus.breakPanel': [
+      {
+        id: 'cards.breakReview',
+        order: 10,
+        component: BreakReviewCard,
+      },
+    ],
+  },
   init: async () => {
     setupCardsListeners();
     await useCardsStore.getState().refresh();

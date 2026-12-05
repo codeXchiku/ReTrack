@@ -129,7 +129,31 @@ export {
   type OpenCardEditorParams,
 } from './api/openCardEditor';
 
-export { useCardCounts, useCardStats, useDueCount } from './data/hooks';
+export {
+  BREAK_REVIEW_LIMIT,
+  breakCount,
+  formatBreakButtonTitle,
+  formatBreakCardTitle,
+  formatBreakCountdown,
+  getBreakBannerState,
+  type BreakBannerFocusSnapshot,
+  type BreakBannerViewState,
+  type BreakPhase,
+  type BreakTimerStatus,
+} from './logic/breakReview';
+
+export {
+  BreakBanner,
+  type BreakBannerProps,
+} from './components/BreakBanner';
+export { BreakReviewCard } from './components/BreakReviewCard';
+
+export {
+  useAvailableNewCount,
+  useCardCounts,
+  useCardStats,
+  useDueCount,
+} from './data/hooks';
 export { setupCardsListeners, useCardsStore } from './store/cardsStore';
 
 /**
