@@ -15,4 +15,6 @@ export * from './dialog';
 export * from './icons';
 export * from './Celebration';
 export * from './FlameBadge';
+export * from './SettingsSection';
+export * from './SettingsRow';
 

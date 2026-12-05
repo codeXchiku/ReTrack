@@ -6,7 +6,13 @@ import {
 } from './data/settingsKeys';
 import { clampGoal, getDaysLeft } from './logic/exam';
 
-export { clampGoal, getDaysLeft } from './logic/exam';
+export {
+  clampGoal,
+  formatExamDateLabel,
+  formatExamSummary,
+  getDaysLeft,
+  isExamPast,
+} from './logic/exam';
 
 /**
  * Hook returning the user's daily study goal in minutes.
