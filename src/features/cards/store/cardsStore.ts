@@ -6,6 +6,7 @@ import {
   countDue,
   countIntroducedSince,
   countsBySubject,
+  countTotalReviews,
   getCardStats,
 } from '../data/cardsRepo';
 import { previewCounts } from '../logic/reviewQueue';
@@ -16,6 +17,7 @@ export interface CardsStoreState {
   dueCount: number;
   availableNewCount: number;
   stats: CardStats;
+  totalReviews: number;
   revision: number;
   status: 'idle' | 'loading' | 'ready';
   refresh: (now?: number) => Promise<void>;
@@ -26,6 +28,7 @@ export const useCardsStore = create<CardsStoreState>((set, get) => ({
   dueCount: 0,
   availableNewCount: 0,
   stats: { total: 0, mastered: 0, reviewedToday: 0 },
+  totalReviews: 0,
   revision: 0,
   status: 'idle',
 
@@ -36,12 +39,14 @@ export const useCardsStore = create<CardsStoreState>((set, get) => ({
       const startMs = startOfDay(now);
       const endMs = endOfDay(now);
 
-      const [counts, due, stats, introducedToday] = await Promise.all([
-        countsBySubject(endMs),
-        countDue(endMs),
-        getCardStats(startMs),
-        countIntroducedSince(startMs),
-      ]);
+      const [counts, due, stats, introducedToday, totalReviews] =
+        await Promise.all([
+          countsBySubject(endMs),
+          countDue(endMs),
+          getCardStats(startMs),
+          countIntroducedSince(startMs),
+          countTotalReviews(),
+        ]);
 
       const rawNew = counts.reduce((sum, item) => sum + item.new, 0);
       const preview = previewCounts({
@@ -55,6 +60,7 @@ export const useCardsStore = create<CardsStoreState>((set, get) => ({
         dueCount: due,
         availableNewCount: preview.newCards,
         stats,
+        totalReviews,
         revision: get().revision + 1,
         status: 'ready',
       });

@@ -65,3 +65,19 @@ export function useCardStats(): CardStats {
 
   return stats;
 }
+
+/**
+ * Reactive hook returning lifetime total review count across all cards.
+ */
+export function useTotalReviewsCount(): number {
+  const totalReviews = useCardsStore(s => s.totalReviews);
+  const status = useCardsStore(s => s.status);
+
+  useEffect(() => {
+    if (status === 'idle') {
+      useCardsStore.getState().refresh().catch(() => {});
+    }
+  }, [status]);
+
+  return totalReviews;
+}
