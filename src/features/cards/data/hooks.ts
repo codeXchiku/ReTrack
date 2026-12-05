@@ -35,6 +35,22 @@ export function useDueCount(): number {
 }
 
 /**
+ * Reactive hook returning how many unintroduced new cards remain available under today's quota.
+ */
+export function useAvailableNewCount(): number {
+  const availableNew = useCardsStore(s => s.availableNewCount);
+  const status = useCardsStore(s => s.status);
+
+  useEffect(() => {
+    if (status === 'idle') {
+      useCardsStore.getState().refresh().catch(() => {});
+    }
+  }, [status]);
+
+  return availableNew;
+}
+
+/**
  * Reactive hook returning total cards, mastered count (>= 21 days), and reviews today.
  */
 export function useCardStats(): CardStats {
