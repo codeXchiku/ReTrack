@@ -2,7 +2,13 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { silenceDefaultSetting } from '@/core/prefs';
 import { spacing, useTheme } from '@/core/theme';
-import { Button, Card, Text, Toggle } from '@/core/ui';
+import {
+  Button,
+  SettingsRow,
+  SettingsSection,
+  Text,
+  Toggle,
+} from '@/core/ui';
 import { dnd } from '../native/DndModule';
 import { useSilenceStore } from '../store/silenceStore';
 
@@ -14,99 +20,67 @@ export function SilenceSection(): React.JSX.Element {
   const silenceDefault = silenceDefaultSetting.useValue();
   const granted = useSilenceStore(s => s.granted);
 
-  return (
-    <Card style={styles.card} accessibilityLabel="Silence Settings Section">
-      <Text variant="heading" color="text" style={styles.heading}>
-        Silence
-      </Text>
-
-      <View style={styles.row}>
-        <View style={styles.rowLabel}>
-          <Text variant="body" color="text">
-            Silence notifications while focusing
-          </Text>
-        </View>
-        <Toggle
-          value={silenceDefault}
-          onValueChange={val => silenceDefaultSetting.set(val)}
-          accessibilityLabel="Silence notifications while focusing"
+  const accessControls = (
+    <View style={styles.accessControls}>
+      <View
+        style={[
+          styles.statusChip,
+          {
+            borderRadius: tokens.radii.pill,
+            backgroundColor: tokens.colors.surfaceAlt,
+            borderColor: granted ? tokens.colors.success : tokens.colors.danger,
+          },
+        ]}
+      >
+        <Text
+          variant="caption"
+          style={[
+            styles.statusText,
+            {
+              color: granted ? tokens.colors.success : tokens.colors.danger,
+            },
+          ]}
+        >
+          {granted ? 'GRANTED' : 'NOT GRANTED'}
+        </Text>
+      </View>
+      {!granted && (
+        <Button
+          title="Fix"
+          variant="secondary"
+          size="md"
+          onPress={() => {
+            dnd.openPolicyAccessSettings().catch(() => {});
+          }}
+          accessibilityLabel="Fix Do Not Disturb access"
+          style={styles.fixButton}
         />
-      </View>
+      )}
+    </View>
+  );
 
-      <View style={[styles.divider, { backgroundColor: tokens.colors.border }]} />
-
-      <View style={styles.row}>
-        <View style={styles.rowLabel}>
-          <Text variant="body" color="text">
-            Do Not Disturb access
-          </Text>
-        </View>
-        <View style={styles.accessControls}>
-          <View
-            style={[
-              styles.statusChip,
-              {
-                borderRadius: tokens.radii.pill,
-                backgroundColor: tokens.colors.surfaceAlt,
-                borderColor: granted ? tokens.colors.success : tokens.colors.danger,
-              },
-            ]}
-          >
-            <Text
-              variant="caption"
-              style={[
-                styles.statusText,
-                {
-                  color: granted ? tokens.colors.success : tokens.colors.danger,
-                },
-              ]}
-            >
-              {granted ? 'GRANTED' : 'NOT GRANTED'}
-            </Text>
-          </View>
-          {!granted && (
-            <Button
-              title="Fix"
-              variant="secondary"
-              size="md"
-              onPress={() => {
-                dnd.openPolicyAccessSettings().catch(() => {});
-              }}
-              accessibilityLabel="Fix Do Not Disturb access"
-              style={styles.fixButton}
-            />
-          )}
-        </View>
-      </View>
-
-      <Text variant="caption" color="textMuted" style={styles.caption}>
-        Android only. Calls and alarms from your priority list still come through.
-      </Text>
-    </Card>
+  return (
+    <SettingsSection
+      title="Silence"
+      footer="Android only. Calls and alarms from your priority list still come through."
+      accessibilityLabel="Silence Settings Section"
+    >
+      <SettingsRow
+        label="Silence notifications while focusing"
+        right={
+          <Toggle
+            value={silenceDefault}
+            onValueChange={val => silenceDefaultSetting.set(val)}
+            accessibilityLabel="Silence notifications while focusing"
+          />
+        }
+      />
+      <SettingsRow label="Do Not Disturb access" right={accessControls} />
+    </SettingsSection>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: spacing.md,
-  },
-  heading: {
-    marginBottom: spacing.sm,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.sm,
-  },
-  rowLabel: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  divider: {
-    height: 1,
-    marginVertical: spacing.xs,
-  },
   accessControls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -122,8 +96,5 @@ const styles = StyleSheet.create({
   },
   fixButton: {
     minWidth: 64,
-  },
-  caption: {
-    marginTop: spacing.sm,
   },
 });

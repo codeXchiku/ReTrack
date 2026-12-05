@@ -1,6 +1,11 @@
+import type React from 'react';
 import type { FeatureManifest } from '@/core/registry/types';
 import { UserIcon } from '@/core/ui';
+import { AboutSection } from './components/AboutSection';
+import { AppearanceSection } from './components/AppearanceSection';
+import { FeedbackSection } from './components/FeedbackSection';
 import { GoalExamStep } from './components/GoalExamStep';
+import { GoalSection } from './components/GoalSection';
 import { SettingsScreen } from './screens/SettingsScreen';
 
 export const manifest: FeatureManifest = {
@@ -23,6 +28,28 @@ export const manifest: FeatureManifest = {
     },
   ],
   slots: {
+    'settings.sections': [
+      {
+        id: 'settings.goal',
+        order: 5,
+        component: GoalSection,
+      },
+      {
+        id: 'settings.feedback',
+        order: 30,
+        component: FeedbackSection,
+      },
+      {
+        id: 'settings.appearance',
+        order: 40,
+        component: AppearanceSection,
+      },
+      {
+        id: 'settings.about',
+        order: 90,
+        component: AboutSection,
+      },
+    ],
     'onboarding.steps': [
       {
         id: 'settings.onboarding',
@@ -32,4 +59,3 @@ export const manifest: FeatureManifest = {
     ],
   },
 };
-
