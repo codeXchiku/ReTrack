@@ -71,6 +71,7 @@ export {
   countIntroducedSince,
   countNew,
   countsBySubject,
+  countTotalReviews,
   createCard,
   deleteCard,
   getCard,
@@ -153,6 +154,7 @@ export {
   useCardCounts,
   useCardStats,
   useDueCount,
+  useTotalReviewsCount,
 } from './data/hooks';
 export { setupCardsListeners, useCardsStore } from './store/cardsStore';
 

@@ -47,6 +47,7 @@ import {
   useSilenceStore,
   type DndStatus,
 } from '@/features/silence';
+import { StatsPlaygroundCard } from './StatsPlaygroundCard';
 import { UiGallery } from './UiGallery';
 
 const testStorageSetting = createSetting<string>('settings.testKey', 'not_set');
@@ -393,6 +394,9 @@ export function DevMenu(): React.JSX.Element {
           </View>
         )}
       </Card>
+
+      {/* Stats playground */}
+      <StatsPlaygroundCard />
 
       {/* Subjects playground */}
       <Card style={styles.card}>

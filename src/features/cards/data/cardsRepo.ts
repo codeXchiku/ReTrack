@@ -455,3 +455,14 @@ export async function getCardStats(
     reviewedToday: Number(reviewAgg?.reviewedToday ?? 0),
   };
 }
+
+/**
+ * Returns the lifetime count of recorded card reviews.
+ */
+export async function countTotalReviews(db?: Db): Promise<number> {
+  const database = db ?? getDb();
+  const row = await database.queryOne<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM reviews;',
+  );
+  return Number(row?.count ?? 0);
+}
