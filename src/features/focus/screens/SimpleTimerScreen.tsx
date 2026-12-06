@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Slot } from '@/core/registry';
 import { silenceDefaultSetting } from '@/core/prefs';
 import { spacing } from '@/core/theme';
@@ -127,7 +127,12 @@ function SimpleTimerForm(): React.JSX.Element {
         <View style={styles.displaySection}>
           {mode === 'countdown' ? (
             <>
-              <Text variant="timer" color="text" style={styles.timerDisplay}>
+              <Text
+                variant="timer"
+                color="text"
+                maxFontSizeMultiplier={1.2}
+                style={styles.timerDisplay}
+              >
                 {durationMin.toString().padStart(2, '0')}:00
               </Text>
               <Text variant="caption" color="textMuted">
@@ -136,7 +141,12 @@ function SimpleTimerForm(): React.JSX.Element {
             </>
           ) : (
             <>
-              <Text variant="timer" color="text" style={styles.timerDisplay}>
+              <Text
+                variant="timer"
+                color="text"
+                maxFontSizeMultiplier={1.2}
+                style={styles.timerDisplay}
+              >
                 00:00
               </Text>
               <Text variant="caption" color="textMuted">
@@ -213,8 +223,13 @@ function SimpleTimerForm(): React.JSX.Element {
         onClose={() => setCustomSheetVisible(false)}
         accessibilityLabel="Custom duration sheet"
       >
-        <View style={styles.sheetContent}>
-          <Text variant="heading" color="text">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.sheetContent}
+        >
+          <Text variant="heading" color="text" accessibilityRole="header">
             Custom Duration
           </Text>
           <Text variant="body" color="textMuted" style={styles.sheetDesc}>
@@ -253,7 +268,7 @@ function SimpleTimerForm(): React.JSX.Element {
               accessibilityLabel="Cancel custom duration"
             />
           </View>
-        </View>
+        </ScrollView>
       </BottomSheet>
     </Screen>
   );

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -26,9 +27,10 @@ import { useSubjects, useSubjectsStore } from '../store/subjectsStore';
  * Screen for viewing, creating, editing, and deleting subjects.
  */
 export function ManageSubjectsScreen(): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const navigation = useNavigation();
   const subjects = useSubjects();
+  const subjectsStatus = useSubjectsStore(state => state.status);
   const addSubject = useSubjectsStore(state => state.add);
   const updateSubject = useSubjectsStore(state => state.update);
   const removeSubject = useSubjectsStore(state => state.remove);
@@ -37,6 +39,8 @@ export function ManageSubjectsScreen(): React.JSX.Element {
   const [editingSubject, setEditingSubject] = useState<Subject | undefined>(
     undefined,
   );
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const deleteLockRef = useRef(false);
 
   React.useEffect(() => {
     if (useSubjectsStore.getState().status === 'idle') {
@@ -58,16 +62,26 @@ export function ManageSubjectsScreen(): React.JSX.Element {
   };
 
   const handleDelete = async (subject: Subject) => {
-    const confirmed = await confirm({
-      title: 'Delete subject',
-      message: `Delete ${subject.name}? This also deletes all its flashcards. Your study history is kept.`,
-      confirmLabel: 'Delete',
-      cancelLabel: 'Cancel',
-      destructive: true,
-    });
+    if (deleteLockRef.current) {
+      return;
+    }
+    deleteLockRef.current = true;
+    setDeletingId(subject.id);
+    try {
+      const confirmed = await confirm({
+        title: 'Delete subject',
+        message: `Delete ${subject.name}? This also deletes all its flashcards. Your study history is kept.`,
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+        destructive: true,
+      });
 
-    if (confirmed) {
-      await removeSubject(subject.id);
+      if (confirmed) {
+        await removeSubject(subject.id);
+      }
+    } finally {
+      deleteLockRef.current = false;
+      setDeletingId(null);
     }
   };
 
@@ -109,6 +123,8 @@ export function ManageSubjectsScreen(): React.JSX.Element {
         title="Delete"
         variant="ghost"
         onPress={() => handleDelete(item)}
+        disabled={deletingId !== null}
+        loading={deletingId === item.id}
         accessibilityLabel={`Delete ${item.name}`}
         textStyle={{ color: tokens.colors.danger }}
         style={styles.deleteButton}
@@ -133,11 +149,16 @@ export function ManageSubjectsScreen(): React.JSX.Element {
           <ChevronIcon
             direction="left"
             size={24}
-            color={tokens.colors.primary}
+            color={isDark ? tokens.colors.primary : tokens.colors.text}
           />
         </Pressable>
 
-        <Text variant="title" color="text" style={styles.headerTitle}>
+        <Text
+          variant="title"
+          color="text"
+          accessibilityRole="header"
+          style={styles.headerTitle}
+        >
           Subjects
         </Text>
 
@@ -148,12 +169,31 @@ export function ManageSubjectsScreen(): React.JSX.Element {
           accessibilityLabel="Add new subject"
           style={styles.addButton}
         >
-          <PlusIcon size={24} color={tokens.colors.primary} />
+          <PlusIcon
+            size={24}
+            color={isDark ? tokens.colors.primary : tokens.colors.text}
+          />
         </Pressable>
       </View>
 
       {/* Body */}
-      {subjects.length === 0 ? (
+      {(subjectsStatus === 'idle' || subjectsStatus === 'loading') &&
+      subjects.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <ActivityIndicator size="large" color={tokens.colors.primary} />
+        </View>
+      ) : subjectsStatus === 'error' && subjects.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <EmptyState
+            title="Could not load subjects"
+            message="Please try again."
+            actionLabel="Retry"
+            onAction={() => {
+              useSubjectsStore.getState().load().catch(() => {});
+            }}
+          />
+        </View>
+      ) : subjects.length === 0 ? (
         <View style={styles.emptyContainer}>
           <EmptyState
             title="No subjects yet"

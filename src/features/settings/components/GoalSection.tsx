@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker, {
   type DateTimePickerChangeEvent,
@@ -32,7 +32,8 @@ import {
  */
 export function GoalSection(): React.JSX.Element {
   const insets = useSafeAreaInsets();
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
+  const goalNumberColor = isDark ? 'primary' : 'text';
   const dailyGoalMin = useDailyGoalMin();
   const exam = useExam();
   const todayStr = today();
@@ -126,7 +127,7 @@ export function GoalSection(): React.JSX.Element {
             { paddingBottom: Math.max(spacing.md, insets.bottom) },
           ]}
         >
-          <Text variant="title" color="text">
+          <Text variant="title" color="text" accessibilityRole="header">
             Daily study goal
           </Text>
           <Text variant="caption" color="textMuted" style={styles.sheetSubtitle}>
@@ -155,7 +156,7 @@ export function GoalSection(): React.JSX.Element {
             </Pressable>
 
             <View style={styles.goalCenter}>
-              <Text variant="display" color="primary">
+              <Text variant="display" color={goalNumberColor}>
                 {goalLabel}
               </Text>
               <Text variant="caption" color="textMuted">
@@ -199,13 +200,16 @@ export function GoalSection(): React.JSX.Element {
         onClose={() => setExamSheetOpen(false)}
         accessibilityLabel="Exam settings sheet"
       >
-        <View
-          style={[
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
             styles.sheetContent,
             { paddingBottom: Math.max(spacing.md, insets.bottom) },
           ]}
         >
-          <Text variant="title" color="text">
+          <Text variant="title" color="text" accessibilityRole="header">
             Target exam
           </Text>
 
@@ -262,7 +266,7 @@ export function GoalSection(): React.JSX.Element {
               style={styles.flexButton}
             />
           </View>
-        </View>
+        </ScrollView>
       </BottomSheet>
     </>
   );

@@ -58,7 +58,8 @@ function CardSeparator(): React.JSX.Element {
  * Root-stack screen displaying paginated flashcards for a selected subject.
  */
 export function SubjectCardsScreen(): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
+  const headerIconColor = isDark ? tokens.colors.primary : tokens.colors.text;
   const { fontScale } = useWindowDimensions();
   const navigation = useNavigation();
   const route =
@@ -254,7 +255,7 @@ export function SubjectCardsScreen(): React.JSX.Element {
           <ChevronIcon
             direction="left"
             size={24}
-            color={tokens.colors.primary}
+            color={headerIconColor}
           />
         </Pressable>
 
@@ -270,6 +271,7 @@ export function SubjectCardsScreen(): React.JSX.Element {
           <Text
             variant="title"
             color="text"
+            accessibilityRole="header"
             numberOfLines={1}
             ellipsizeMode="tail"
             style={styles.headerTitle}
@@ -286,7 +288,7 @@ export function SubjectCardsScreen(): React.JSX.Element {
             accessibilityLabel="Add card"
             style={styles.addButton}
           >
-            <PlusIcon size={24} color={tokens.colors.primary} />
+            <PlusIcon size={24} color={headerIconColor} />
           </Pressable>
         )}
       </View>

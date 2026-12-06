@@ -161,7 +161,12 @@ export function ReviewScreen(): React.JSX.Element {
   return (
     <Screen style={styles.idleRoot} accessibilityLabel="Card Review Screen">
       <View style={styles.idleContent}>
-        <Text variant="title" color="text" style={styles.headline}>
+        <Text
+          variant="title"
+          color="text"
+          accessibilityRole="header"
+          style={styles.headline}
+        >
           {formatReviewCountsSummary(counts.due, counts.newCards)}
         </Text>
 

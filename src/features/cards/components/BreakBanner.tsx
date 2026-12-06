@@ -14,7 +14,7 @@ export type BreakBannerProps = {
  * Transitions to "Break is over" with a "Back to timer" action when the break phase ends.
  */
 export function BreakBanner({ onBack }: BreakBannerProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const active = useFocusActive();
   const remainingMs = useRemainingMs();
 
@@ -34,7 +34,11 @@ export function BreakBanner({ onBack }: BreakBannerProps): React.JSX.Element {
           },
         ]}
       >
-        <Text variant="heading" color="primary" style={styles.overText}>
+        <Text
+          variant="heading"
+          color={isDark ? 'primary' : 'text'}
+          style={styles.overText}
+        >
           Break is over
         </Text>
         <Button

@@ -118,7 +118,12 @@ export function SubjectFormSheet({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <Text variant="title" color="text" style={styles.title}>
+        <Text
+          variant="title"
+          color="text"
+          accessibilityRole="header"
+          style={styles.title}
+        >
           {isEditing ? 'Edit Subject' : 'New Subject'}
         </Text>
 

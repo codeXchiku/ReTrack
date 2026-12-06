@@ -56,6 +56,7 @@ export function ReviewSession({
 
   const [buttonsReady, setButtonsReady] = useState(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isExitingRef = useRef(false);
 
   useEffect(() => {
     if (status === 'idle') {
@@ -106,15 +107,23 @@ export function ReviewSession({
   }, [currentCard]);
 
   const handleEndPress = useCallback(() => {
+    if (isExitingRef.current) {
+      return;
+    }
     if (results.length > 0 && status !== 'done') {
       finish();
       return;
     }
+    isExitingRef.current = true;
     end();
     onExit();
   }, [results.length, status, finish, end, onExit]);
 
   const handleDonePress = useCallback(() => {
+    if (isExitingRef.current) {
+      return;
+    }
+    isExitingRef.current = true;
     end();
     onExit();
   }, [end, onExit]);

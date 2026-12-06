@@ -67,7 +67,12 @@ export function HomeScreen(): React.JSX.Element {
     >
       <View style={styles.headerRow}>
         <View style={styles.greetingCol}>
-          <Text variant="title" color="text" numberOfLines={1}>
+          <Text
+            variant="title"
+            color="text"
+            accessibilityRole="header"
+            numberOfLines={1}
+          >
             {greetingFor(hour)}
           </Text>
           <Text variant="body" color="textMuted" style={styles.subGreeting}>

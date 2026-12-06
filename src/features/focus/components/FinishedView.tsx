@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatDuration } from '@/core/time';
-import { spacing } from '@/core/theme';
+import { spacing, useTheme } from '@/core/theme';
 import { Button, Card, Celebration, FlameBadge, Screen, Text } from '@/core/ui';
 import { getSubjectSync } from '@/features/subjects';
 import { pomodoroStoppedEarlyText } from '../logic/labels';
@@ -17,6 +17,8 @@ export type FinishedViewProps = {
  * Features celebration confetti burst and streak milestone badges.
  */
 export function FinishedView({ result }: FinishedViewProps): React.JSX.Element {
+  const { isDark } = useTheme();
+  const accentTextColor = isDark ? 'primary' : 'text';
   const subject = result.subjectId ? getSubjectSync(result.subjectId) : null;
   const subjectName = subject ? subject.name : 'No subject';
 
@@ -49,14 +51,19 @@ export function FinishedView({ result }: FinishedViewProps): React.JSX.Element {
 
       <View style={styles.content}>
         <Card style={styles.card}>
-          <Text variant="title" color="text" style={styles.title}>
+          <Text
+            variant="title"
+            color="text"
+            accessibilityRole="header"
+            style={styles.title}
+          >
             {title}
           </Text>
 
           {pomodoroSubtitle && (
             <Text
               variant="body"
-              color="primary"
+              color={accentTextColor}
               style={styles.pomodoroSubtitle}
             >
               {pomodoroSubtitle}
@@ -64,7 +71,12 @@ export function FinishedView({ result }: FinishedViewProps): React.JSX.Element {
           )}
 
           <View style={styles.statsBlock}>
-            <Text variant="timer" color="primary" style={styles.duration}>
+            <Text
+              variant="timer"
+              color={accentTextColor}
+              maxFontSizeMultiplier={1.2}
+              style={styles.duration}
+            >
               {durationText}
             </Text>
             <Text variant="caption" color="textMuted">
@@ -86,7 +98,11 @@ export function FinishedView({ result }: FinishedViewProps): React.JSX.Element {
               {isStreakIncrement ? (
                 <View style={styles.streakIncrementContainer}>
                   <FlameBadge streak={result.streakAfter} />
-                  <Text variant="body" color="primary" style={styles.streakIncrementText}>
+                  <Text
+                    variant="body"
+                    color={accentTextColor}
+                    style={styles.streakIncrementText}
+                  >
                     {`Streak +1! Day ${result.streakAfter}`}
                   </Text>
                 </View>

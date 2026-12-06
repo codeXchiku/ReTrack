@@ -26,7 +26,7 @@ export function GoalExamStep({
   onSkip,
   isLast,
 }: OnboardingStepProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
 
   const [goalMin, setGoalMin] = useState(120);
   const [examName, setExamName] = useState('');
@@ -122,7 +122,7 @@ export function GoalExamStep({
             </Pressable>
 
             <View style={styles.goalDisplay}>
-              <Text variant="display" color="primary">
+              <Text variant="display" color={isDark ? 'primary' : 'text'}>
                 {formatDuration(goalMin * 60)}
               </Text>
               <Text variant="caption" color="textMuted">

@@ -83,7 +83,7 @@ export function ReviewSummaryView({
         </Card>
 
         <Card style={styles.metricCard}>
-          <Text variant="title" color="primary">
+          <Text variant="title" color={isDark ? 'primary' : 'text'}>
             {summary.hard}
           </Text>
           <Text variant="caption" color="textMuted" style={styles.metricLabel}>
