@@ -52,7 +52,7 @@ export function ProgressRing({
   useEffect(() => {
     animatedProgress.value = withTiming(clamped, {
       duration,
-      easing,
+      ...(easing ? { easing } : {}),
       reduceMotion: ReduceMotion.System,
     });
   }, [clamped, animatedProgress, duration, easing]);

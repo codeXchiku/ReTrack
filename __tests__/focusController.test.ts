@@ -137,6 +137,33 @@ describe('focusController & focusStore', () => {
     expect(useFocusStore.getState().active?.config.mode).toBe('countdown');
   });
 
+  test('setLastSubject updates subjectId only and getLastConfig reads it back', () => {
+    lastConfigSetting.set(countdownConfig);
+    focusController.setLastSubject('subj-physics');
+
+    const updated = focusController.getLastConfig();
+    expect(updated).not.toBeNull();
+    expect(updated?.subjectId).toBe('subj-physics');
+    expect(updated?.mode).toBe(countdownConfig.mode);
+    expect(updated?.focusMs).toBe(countdownConfig.focusMs);
+    expect(updated?.silence).toBe(countdownConfig.silence);
+
+    focusController.setLastSubject(null);
+    expect(focusController.getLastConfig()?.subjectId).toBeNull();
+  });
+
+  test('setLastSubject seeds default Pomodoro 25/5 when lastConfig is null', () => {
+    lastConfigSetting.set(null);
+    focusController.setLastSubject('subj-chem');
+
+    const seeded = focusController.getLastConfig();
+    expect(seeded).not.toBeNull();
+    expect(seeded?.mode).toBe('pomodoro');
+    expect(seeded?.focusMs).toBe(25 * 60 * 1000);
+    expect(seeded?.breakMs).toBe(5 * 60 * 1000);
+    expect(seeded?.subjectId).toBe('subj-chem');
+  });
+
   test('pause and resume emit typed events and persist state', async () => {
     const pausedEvents: unknown[] = [];
     const resumedEvents: unknown[] = [];

@@ -1,11 +1,13 @@
 import { AppState, type AppStateStatus } from 'react-native';
 import { eventBus } from '@/core/events';
+import { silenceDefaultSetting } from '@/core/prefs';
 import { createSetting, getJSON, remove, setJSON } from '@/core/storage';
 import { type Clock, systemClock } from '@/core/time';
 import { createId } from '@/core/utils';
 import { saveSession as realSaveSession } from '@/features/sessions';
 import { applyAction, startSession } from '../logic/engine';
 import {
+  buildConfig,
   type ConfigValidationError,
   validateConfig,
 } from '../logic/presets';
@@ -345,6 +347,30 @@ export function getLastConfig(): TimerConfig | null {
   return lastConfigSetting.get();
 }
 
+/**
+ * Updates only the subjectId of the stored last focus configuration,
+ * seeding the default Pomodoro 25/5 config if none is saved yet.
+ */
+export function setLastSubject(subjectId: string | null): void {
+  const current = lastConfigSetting.get();
+  if (current) {
+    lastConfigSetting.set({
+      ...current,
+      subjectId,
+    });
+    return;
+  }
+
+  lastConfigSetting.set(
+    buildConfig({
+      mode: 'pomodoro',
+      subjectId,
+      silence: silenceDefaultSetting.get(),
+      keepAwake: true,
+    }),
+  );
+}
+
 export function startLast(options: StartFocusOptions = {}): StartFocusResult {
   const current = useFocusStore.getState().active;
   if (current !== null && current.status !== 'finished') {
@@ -430,6 +456,7 @@ export const focusController = {
   restore,
   getActive,
   getLastConfig,
+  setLastSubject,
   startLast,
 
   setClock(clock: Clock) {

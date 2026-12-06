@@ -16,6 +16,7 @@ export {
 
 export {
   focusController,
+  getLastConfig,
   lastConfigSetting,
   type StartFocusError,
   type StartFocusResult,
