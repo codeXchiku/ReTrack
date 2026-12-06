@@ -1,8 +1,9 @@
 import type { FeatureManifest } from '@/core/registry/types';
 import { ManageSubjectsSlotRow } from './components/ManageSubjectsSlotRow';
 import { SubjectsStep } from './components/SubjectsStep';
+import { subjectsBackupProvider } from './data/backupProvider';
 import { ManageSubjectsScreen } from './screens/ManageSubjectsScreen';
-import { useSubjectsStore } from './store/subjectsStore';
+import { setupSubjectsListeners, useSubjectsStore } from './store/subjectsStore';
 
 export const manifest: FeatureManifest = {
   id: 'subjects',
@@ -29,7 +30,9 @@ export const manifest: FeatureManifest = {
       },
     ],
   },
+  backup: subjectsBackupProvider,
   init: async () => {
+    setupSubjectsListeners();
     await useSubjectsStore.getState().load();
   },
 };

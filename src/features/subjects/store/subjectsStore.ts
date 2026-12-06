@@ -99,3 +99,24 @@ export function getSubjectSync(id: string | null | undefined): Subject | null {
   }
   return useSubjectsStore.getState().subjects.find(s => s.id === id) ?? null;
 }
+
+let subjectsListenersInitialized = false;
+
+/**
+ * Listens for backup restores so subjects reload automatically in memory.
+ */
+export function setupSubjectsListeners(): () => void {
+  if (subjectsListenersInitialized) {
+    return () => {};
+  }
+  subjectsListenersInitialized = true;
+
+  const unsubRestored = eventBus.on('backup/restored', () => {
+    useSubjectsStore.getState().load().catch(() => {});
+  });
+
+  return () => {
+    subjectsListenersInitialized = false;
+    unsubRestored();
+  };
+}

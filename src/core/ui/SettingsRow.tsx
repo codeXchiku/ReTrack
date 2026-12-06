@@ -15,6 +15,7 @@ export type SettingsRowProps = {
   caption?: string;
   value?: string;
   showChevron?: boolean;
+  destructive?: boolean;
   right?: ReactNode;
   onPress?: () => void;
   disabled?: boolean;
@@ -35,6 +36,7 @@ export function SettingsRow({
   caption,
   value,
   showChevron = false,
+  destructive = false,
   right,
   onPress,
   disabled = false,
@@ -47,7 +49,11 @@ export function SettingsRow({
   const content = (
     <View style={[styles.row, style]}>
       <View style={styles.labelColumn}>
-        <Text variant="body" color="text" style={styles.labelText}>
+        <Text
+          variant="body"
+          color={destructive ? 'danger' : 'text'}
+          style={styles.labelText}
+        >
           {label}
         </Text>
         {caption ? (

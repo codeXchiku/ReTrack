@@ -113,6 +113,10 @@ export function useStats(options: UseStatsOptions = {}): StatsData {
     const unsubSubjects = eventBus.on('subjects/changed', () => {
       setRefreshTick(t => t + 1);
     });
+    const unsubRestored = eventBus.on('backup/restored', () => {
+      syncDay();
+      setRefreshTick(t => t + 1);
+    });
 
     const appStateSub = AppState.addEventListener('change', state => {
       if (state === 'active') {
@@ -127,6 +131,7 @@ export function useStats(options: UseStatsOptions = {}): StatsData {
       unsubSaved();
       unsubReviewed();
       unsubSubjects();
+      unsubRestored();
       appStateSub.remove();
       clearInterval(timerId);
     };

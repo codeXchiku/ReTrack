@@ -150,6 +150,13 @@ export {
 export { BreakReviewCard } from './components/BreakReviewCard';
 
 export {
+  validateCardsBackup,
+  type CardsBackupPayload,
+  type CardsValidationResult,
+  type ReviewRow,
+} from './data/backupProvider';
+
+export {
   useAvailableNewCount,
   useCardCounts,
   useCardStats,

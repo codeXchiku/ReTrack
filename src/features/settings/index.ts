@@ -7,6 +7,14 @@ import {
 import { clampGoal, getDaysLeft } from './logic/exam';
 
 export {
+  applySettingsSnapshot,
+  exportSettingsSnapshot,
+  isAllowListedSettingsKey,
+  validateSettingsBackup,
+  type SettingsValidationResult,
+} from './data/backupProvider';
+
+export {
   clampGoal,
   formatExamDateLabel,
   formatExamSummary,

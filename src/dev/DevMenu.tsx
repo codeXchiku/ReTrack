@@ -47,6 +47,7 @@ import {
   useSilenceStore,
   type DndStatus,
 } from '@/features/silence';
+import { BackupDevCard } from './BackupDevCard';
 import { StatsPlaygroundCard } from './StatsPlaygroundCard';
 import { UiGallery } from './UiGallery';
 
@@ -394,6 +395,9 @@ export function DevMenu(): React.JSX.Element {
           </View>
         )}
       </Card>
+
+      {/* Backup dev tools */}
+      <BackupDevCard />
 
       {/* Stats playground */}
       <StatsPlaygroundCard />

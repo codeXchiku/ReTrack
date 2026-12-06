@@ -61,6 +61,10 @@ export function setupSessionsListeners(): () => void {
     useSessionsStore.getState().refresh();
   });
 
+  const unsubRestored = eventBus.on('backup/restored', () => {
+    useSessionsStore.getState().refresh();
+  });
+
   const unsubSubjectDeleted = eventBus.on(
     'subjects/deleted',
     async ({ subjectId }) => {
@@ -99,6 +103,7 @@ export function setupSessionsListeners(): () => void {
   return () => {
     listenersInitialized = false;
     unsubEvent();
+    unsubRestored();
     unsubSubjectDeleted();
     appStateSub.remove();
     if (dayCheckInterval) {

@@ -80,6 +80,7 @@ describe('SD-025 Settings page & sections', () => {
       { id: 'subjects.manage', order: 20 },
       { id: 'settings.feedback', order: 30 },
       { id: 'settings.appearance', order: 40 },
+      { id: 'backup.section', order: 50 },
       { id: 'settings.about', order: 90 },
     ]);
   });

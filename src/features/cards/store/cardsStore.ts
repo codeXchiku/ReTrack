@@ -92,6 +92,7 @@ export function setupCardsListeners(): () => void {
   const unsubReviewed = eventBus.on('cards/reviewed', triggerRefresh);
   const unsubSubjectsChanged = eventBus.on('subjects/changed', triggerRefresh);
   const unsubSubjectsDeleted = eventBus.on('subjects/deleted', triggerRefresh);
+  const unsubBackupRestored = eventBus.on('backup/restored', triggerRefresh);
 
   const appStateSub = AppState.addEventListener('change', state => {
     if (state === 'active') {
@@ -125,6 +126,7 @@ export function setupCardsListeners(): () => void {
     unsubReviewed();
     unsubSubjectsChanged();
     unsubSubjectsDeleted();
+    unsubBackupRestored();
     appStateSub.remove();
     if (dayCheckInterval) {
       clearInterval(dayCheckInterval);

@@ -116,3 +116,12 @@ Study Dojo follows a strict modular feature architecture:
 ## Known limits
 
 - **Background Alarm Delivery in Doze Mode**: Phase completion alerts scheduled via Android's AlarmManager (`allowWhileIdle: true`) use inexact alarms to respect system battery optimizations without requiring the sensitive `SCHEDULE_EXACT_ALARM` special permission on Android 12+. Consequently, while an ongoing notification displays a continuous live countdown in the status bar, the audible/vibrating completion alert may be delayed by a few minutes when a device is deep in Android Doze mode on certain OEM power management configurations.
+
+## Backup format
+
+Study Dojo exports user data as a single UTF-8 JSON file (`max 20 MB`) with the structure `{ "app": "study-dojo", "format": 1, "schemaVersion": <number>, "exportedAt": <epochMs>, "data": { "<providerId>": <payload> } }`, containing `subjects`, `sessions`, `cards` (`{ cards, reviews }`), and allow-listed `settings` MMKV preferences (never `focus.activeState`).
+
+How a new feature adds a `BackupProvider`:
+1. Implement a `BackupProvider` (`{ id, order, export, clear(db), import(data, db) }`) with strict hand-written payload validation.
+2. Attach it to `backup:` on the feature's `FeatureManifest` in `src/features/<name>/feature.ts`.
+3. Register the manifest in `src/app/features.ts` — the backup engine automatically includes it in exports and atomic `db.transaction` restores.
