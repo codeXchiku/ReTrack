@@ -40,7 +40,7 @@ export function ReviewFlipCard({
   flipped,
   onFlip,
 }: ReviewFlipCardProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const reanimatedReduced = useReducedMotion();
   const [osReducedMotion, setOsReducedMotion] = useState<boolean>(
     reanimatedReduced,
@@ -179,7 +179,11 @@ export function ReviewFlipCard({
               { backgroundColor: tokens.colors.border },
             ]}
           />
-          <Text variant="title" color="primary" style={styles.backAnswer}>
+          <Text
+            variant="title"
+            color={isDark ? 'primary' : 'text'}
+            style={styles.backAnswer}
+          >
             {card.back}
           </Text>
         </ScrollView>

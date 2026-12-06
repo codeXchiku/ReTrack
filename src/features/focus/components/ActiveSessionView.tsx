@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -89,8 +89,10 @@ export type ActiveSessionViewProps = {
 export function ActiveSessionView({
   state,
 }: ActiveSessionViewProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const now = useFocusNow();
+  const [isBusy, setIsBusy] = useState(false);
+  const actionLockRef = useRef(false);
 
   const isRunning = state.status === 'running';
   const isAwaitingNext = state.status === 'awaitingNext';
@@ -110,13 +112,26 @@ export function ActiveSessionView({
     isPomodoro && isFocusPhase
       ? tokens.colors.focus
       : isFocusPhase
-      ? tokens.colors.primary
+      ? isDark
+        ? tokens.colors.primary
+        : tokens.colors.text
       : tokens.colors.success;
 
   // Remaining / elapsed time & progress
   const remainingMs = getRemainingMs(state, now);
   const elapsedMs = getElapsedMs(state, now);
   const progress = getProgress(state, now) ?? 0;
+  const remainingMinutes =
+    remainingMs !== null ? Math.max(0, Math.ceil(remainingMs / 60000)) : null;
+  const elapsedMinutes = Math.max(0, Math.floor(elapsedMs / 60000));
+  const timerA11yLabel =
+    remainingMinutes !== null
+      ? remainingMinutes === 1
+        ? '1 minute remaining'
+        : `${remainingMinutes} minutes remaining`
+      : elapsedMinutes === 1
+      ? '1 minute elapsed'
+      : `${elapsedMinutes} minutes elapsed`;
 
   // 250ms crossfade animation on phase/status change
   const fadeAnim = useSharedValue(1);
@@ -133,39 +148,57 @@ export function ActiveSessionView({
     opacity: fadeAnim.value,
   }));
 
-  const handlePause = async () => {
-    await focusController.pause();
-  };
-
-  const handleResume = async () => {
-    if (state.status === 'awaitingNext') {
-      await focusController.startNext();
-    } else {
-      await focusController.resume();
+  const runLocked = async (fn: () => Promise<void>) => {
+    if (actionLockRef.current) {
+      return;
+    }
+    actionLockRef.current = true;
+    setIsBusy(true);
+    try {
+      await fn();
+    } finally {
+      actionLockRef.current = false;
+      setIsBusy(false);
     }
   };
 
-  const handleSkipBreak = async () => {
-    await focusController.skipBreak();
-  };
-
-  const handleStop = async () => {
-    const focusedMs = getFocusedMs(state, now);
-    const focusedSecs = Math.floor(focusedMs / 1000);
-    const message = getStopDialogMessage(focusedSecs);
-
-    const confirmed = await confirm({
-      title: 'End session',
-      message,
-      confirmLabel: 'End Session',
-      cancelLabel: 'Keep Going',
-      destructive: true,
+  const handlePause = () =>
+    runLocked(async () => {
+      await focusController.pause();
     });
 
-    if (confirmed) {
-      await focusController.stop();
-    }
-  };
+  const handleResume = () =>
+    runLocked(async () => {
+      if (state.status === 'awaitingNext') {
+        await focusController.startNext();
+      } else {
+        await focusController.resume();
+      }
+    });
+
+  const handleSkipBreak = () =>
+    runLocked(async () => {
+      await focusController.skipBreak();
+    });
+
+  const handleStop = () =>
+    runLocked(async () => {
+      const focusedMs = getFocusedMs(state, now);
+      const focusedSecs = Math.floor(focusedMs / 1000);
+      const message = getStopDialogMessage(focusedSecs);
+
+      const confirmed = await confirm({
+        title: 'End session',
+        message,
+        confirmLabel: 'End Session',
+        cancelLabel: 'Keep Going',
+        destructive: true,
+      });
+
+      if (confirmed) {
+        await focusController.stop();
+      }
+    });
 
   return (
     <Screen
@@ -225,8 +258,18 @@ export function ActiveSessionView({
             </View>
           ) : isStopwatch ? (
             /* Stopwatch Display */
-            <View style={styles.stopwatchContainer}>
-              <Text variant="timer" color="text" style={styles.timerText}>
+            <View
+              style={styles.stopwatchContainer}
+              accessible
+              accessibilityLabel={timerA11yLabel}
+            >
+              <Text
+                variant="timer"
+                color="text"
+                maxFontSizeMultiplier={1.2}
+                importantForAccessibility="no"
+                style={styles.timerText}
+              >
                 {formatClock(elapsedMs, 'stopwatch')}
               </Text>
               <PulsingDot isRunning={isRunning} />
@@ -241,10 +284,17 @@ export function ActiveSessionView({
                 color={phaseColor}
                 duration={900}
                 easing={Easing.linear}
+                accessibilityLabel={timerA11yLabel}
                 style={styles.ring}
               >
                 <View style={styles.ringInner}>
-                  <Text variant="timer" color="text" style={styles.timerText}>
+                  <Text
+                    variant="timer"
+                    color="text"
+                    maxFontSizeMultiplier={1.2}
+                    importantForAccessibility="no"
+                    style={styles.timerText}
+                  >
                     {formatClock(remainingMs ?? 0, state.config.mode)}
                   </Text>
                   {isPomodoro && (
@@ -300,6 +350,7 @@ export function ActiveSessionView({
                 title={`Start round ${state.round + 1}`}
                 variant="primary"
                 size="lg"
+                disabled={isBusy}
                 onPress={handleResume}
                 accessibilityLabel={`Start round ${state.round + 1}`}
               />
@@ -308,6 +359,7 @@ export function ActiveSessionView({
                 title="End session"
                 variant="secondary"
                 size="md"
+                disabled={isBusy}
                 onPress={handleStop}
                 accessibilityLabel="End session"
               />
@@ -320,6 +372,7 @@ export function ActiveSessionView({
                   title="Pause"
                   variant="primary"
                   size="lg"
+                  disabled={isBusy}
                   onPress={handlePause}
                   accessibilityLabel="Pause focus timer"
                 />
@@ -328,6 +381,7 @@ export function ActiveSessionView({
                   title="Resume"
                   variant="primary"
                   size="lg"
+                  disabled={isBusy}
                   onPress={handleResume}
                   accessibilityLabel="Resume focus timer"
                 />
@@ -341,6 +395,7 @@ export function ActiveSessionView({
                     title="Skip break"
                     variant="secondary"
                     size="md"
+                    disabled={isBusy}
                     onPress={handleSkipBreak}
                     accessibilityLabel="Skip break and start next phase"
                   />
@@ -353,6 +408,7 @@ export function ActiveSessionView({
                 title="Stop"
                 variant="secondary"
                 size="md"
+                disabled={isBusy}
                 onPress={handleStop}
                 accessibilityLabel="Stop focus timer"
               />

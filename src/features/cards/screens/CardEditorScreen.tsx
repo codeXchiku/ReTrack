@@ -64,7 +64,7 @@ type CardEditorParamList = {
  * Root-stack transparent modal hosting a BottomSheet for creating or editing a flashcard.
  */
 export function CardEditorScreen(): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute<RouteProp<CardEditorParamList, 'CardEditor'>>();
@@ -455,7 +455,7 @@ export function CardEditorScreen(): React.JSX.Element {
         ]}
       >
         <View style={styles.header}>
-          <Text variant="title" color="text">
+          <Text variant="title" color="text" accessibilityRole="header">
             {title}
           </Text>
           <Pressable
@@ -523,7 +523,7 @@ export function CardEditorScreen(): React.JSX.Element {
               {duplicateFront && (
                 <Text
                   variant="caption"
-                  color="primary"
+                  color={isDark ? 'primary' : 'danger'}
                   style={styles.duplicateWarning}
                 >
                   A card with this question already exists

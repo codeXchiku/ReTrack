@@ -69,6 +69,7 @@ function TabsNavigator(): React.JSX.Element {
 
   return (
     <BottomTab.Navigator
+      backBehavior="history"
       tabBar={renderTabBar}
       screenOptions={bottomTabScreenOptions}
     >

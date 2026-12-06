@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Slot } from '@/core/registry';
 import { silenceDefaultSetting } from '@/core/prefs';
 import { spacing, useTheme } from '@/core/theme';
@@ -186,7 +186,12 @@ function PomodoroForm(): React.JSX.Element {
             style={styles.previewRing}
           >
             <View style={styles.previewInner}>
-              <Text variant="timer" color="text" style={styles.previewTime}>
+              <Text
+                variant="timer"
+                color="text"
+                maxFontSizeMultiplier={1.2}
+                style={styles.previewTime}
+              >
                 {formatClock(focusMin * 60 * 1000, 'pomodoro')}
               </Text>
               <Text
@@ -273,8 +278,13 @@ function PomodoroForm(): React.JSX.Element {
         onClose={() => setCustomSheetVisible(false)}
         accessibilityLabel="Custom pomodoro configuration sheet"
       >
-        <View style={styles.sheetContent}>
-          <Text variant="heading" color="text">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.sheetContent}
+        >
+          <Text variant="heading" color="text" accessibilityRole="header">
             Custom Pomodoro
           </Text>
           <Text variant="caption" color="textMuted" style={styles.sheetSubtitle}>
@@ -351,7 +361,7 @@ function PomodoroForm(): React.JSX.Element {
               accessibilityLabel="Cancel custom pomodoro configuration"
             />
           </View>
-        </View>
+        </ScrollView>
       </BottomSheet>
     </Screen>
   );

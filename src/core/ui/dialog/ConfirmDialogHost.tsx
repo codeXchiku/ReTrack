@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -49,6 +49,17 @@ export function ConfirmDialogHost(): React.JSX.Element | null {
 
     return unregister;
   }, [scale, opacity]);
+
+  useEffect(() => {
+    if (!dialog) {
+      return;
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      dialog.resolve(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [dialog]);
 
   const animatedBackdropStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,

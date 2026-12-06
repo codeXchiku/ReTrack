@@ -8,6 +8,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   ReduceMotion,
@@ -44,6 +45,7 @@ export function BottomSheet({
   snapResetSignal = 0,
 }: BottomSheetProps): React.JSX.Element | null {
   const { tokens } = useTheme();
+  const insets = useSafeAreaInsets();
   const [isRendered, setIsRendered] = useState(visible);
 
   const translateY = useSharedValue(500);
@@ -149,6 +151,7 @@ export function BottomSheet({
               borderTopLeftRadius: tokens.radii.lg,
               borderTopRightRadius: tokens.radii.lg,
               borderColor: tokens.colors.border,
+              paddingBottom: Math.max(24, insets.bottom),
             },
             style,
           ]}

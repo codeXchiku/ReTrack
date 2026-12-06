@@ -60,10 +60,13 @@ export function ToastHost(): React.JSX.Element | null {
   }
 
   let bg = tokens.colors.surfaceAlt;
+  let toastTextStyle = styles.lightText;
   if (toast.kind === 'success') {
     bg = tokens.colors.success;
   } else if (toast.kind === 'error') {
     bg = tokens.colors.danger;
+  } else {
+    toastTextStyle = { color: tokens.colors.text };
   }
 
   return (
@@ -87,7 +90,7 @@ export function ToastHost(): React.JSX.Element | null {
       >
         <Text
           variant="body"
-          style={styles.text}
+          style={[styles.text, toastTextStyle]}
         >
           {toast.message}
         </Text>
@@ -121,6 +124,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
     textAlign: 'center',
+  },
+  lightText: {
+    color: '#FFFFFF',
   },
 });
 

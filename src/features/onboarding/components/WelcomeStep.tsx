@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '@/core/theme';
 import { Button, Text } from '@/core/ui';
@@ -17,14 +17,19 @@ const BULLETS = [
 export function WelcomeStep({
   onContinue,
 }: OnboardingStepProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
 
   return (
     <View
       style={[styles.container, { paddingHorizontal: tokens.spacing.lg }]}
       accessibilityLabel="Onboarding Welcome Step"
     >
-      <View style={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+      >
+        <View style={styles.content}>
         {/* SVG Hero */}
         <View style={[styles.heroContainer, { marginBottom: tokens.spacing.xl }]}>
           <Svg width={100} height={100} viewBox="0 0 100 100">
@@ -58,7 +63,12 @@ export function WelcomeStep({
         </View>
 
         {/* App Title */}
-        <Text variant="display" color="primary" style={styles.appName}>
+        <Text
+          variant="display"
+          color={isDark ? 'primary' : 'text'}
+          accessibilityRole="header"
+          style={styles.appName}
+        >
           Study Dojo
         </Text>
         <Text
@@ -86,7 +96,8 @@ export function WelcomeStep({
             </View>
           ))}
         </View>
-      </View>
+        </View>
+      </ScrollView>
 
       {/* Footer CTA */}
       <View style={[styles.footer, { paddingBottom: tokens.spacing.xl }]}>
@@ -106,10 +117,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
   },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: 12,
   },
   heroContainer: {
     alignItems: 'center',

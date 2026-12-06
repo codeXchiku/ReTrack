@@ -36,7 +36,12 @@ export function SettingsSection({
       style={[styles.container, style]}
       accessibilityLabel={accessibilityLabel ?? title}
     >
-      <Text variant="caption" color="textMuted" style={styles.title}>
+      <Text
+        variant="caption"
+        color="textMuted"
+        accessibilityRole="header"
+        style={styles.title}
+      >
         {title.toUpperCase()}
       </Text>
       <Card style={styles.card}>

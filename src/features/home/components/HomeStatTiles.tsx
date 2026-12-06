@@ -47,12 +47,7 @@ export function HomeStatTiles({
             STREAK
           </Text>
         </View>
-        <Text
-          variant="heading"
-          color="text"
-          numberOfLines={1}
-          style={styles.tileValue}
-        >
+        <Text variant="heading" color="text" style={styles.tileValue}>
           {streakCopy.title}
         </Text>
         {streakCopy.caption ? (
@@ -81,7 +76,6 @@ export function HomeStatTiles({
         <Text
           variant="heading"
           color={dueCount > 0 ? 'text' : 'textMuted'}
-          numberOfLines={1}
           style={styles.tileValue}
         >
           {dueCopy}

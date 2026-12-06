@@ -34,7 +34,9 @@ export function SubjectPicker({
   accessibilityLabel,
   style,
 }: SubjectPickerProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
+  const activeColor = isDark ? tokens.colors.primary : tokens.colors.text;
+  const activeTextToken = isDark ? 'primary' : 'text';
   const subjects = useSubjects();
   const addSubject = useSubjectsStore(state => state.add);
   const currentSubject = useSubject(value);
@@ -122,14 +124,14 @@ export function SubjectPicker({
                 />
                 <Text
                   variant="body"
-                  color={value === null ? 'primary' : 'text'}
+                  color={value === null ? activeTextToken : 'text'}
                   style={styles.optionText}
                 >
                   {NO_SUBJECT_LABEL}
                 </Text>
               </View>
               {value === null && (
-                <CheckIcon size={20} color={tokens.colors.primary} />
+                <CheckIcon size={20} color={activeColor} />
               )}
             </Pressable>
           )}
@@ -159,14 +161,14 @@ export function SubjectPicker({
                   />
                   <Text
                     variant="body"
-                    color={isSelected ? 'primary' : 'text'}
+                    color={isSelected ? activeTextToken : 'text'}
                     style={styles.optionText}
                   >
                     {subject.name}
                   </Text>
                 </View>
                 {isSelected && (
-                  <CheckIcon size={20} color={tokens.colors.primary} />
+                  <CheckIcon size={20} color={activeColor} />
                 )}
               </Pressable>
             );
@@ -187,10 +189,10 @@ export function SubjectPicker({
             ]}
           >
             <View style={styles.optionLeft}>
-              <PlusIcon size={20} color={tokens.colors.primary} />
+              <PlusIcon size={20} color={activeColor} />
               <Text
                 variant="body"
-                color="primary"
+                color={activeTextToken}
                 style={[styles.optionText, styles.newSubjectText]}
               >
                 New Subject

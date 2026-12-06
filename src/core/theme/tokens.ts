@@ -24,7 +24,7 @@ export const darkPalette: ColorPalette = {
   surface: '#2A2E55',
   surfaceAlt: '#3A3F70',
   text: '#FFFFFF',
-  textMuted: '#8C90B5',
+  textMuted: '#9DA1C9',
   primary: '#FFD23F',
   onPrimary: '#14141F',
   focus: '#FF4B3E',
@@ -42,10 +42,10 @@ export const lightPalette: ColorPalette = {
   textMuted: '#5A5F88',
   primary: '#FFD23F',
   onPrimary: '#14141F',
-  focus: '#E5392D',
+  focus: '#C92A20',
   accent: '#3A6FF7',
-  success: '#1FA89B',
-  danger: '#E5392D',
+  success: '#0F7B70',
+  danger: '#C92A20',
   border: '#C9CCE8',
 };
 

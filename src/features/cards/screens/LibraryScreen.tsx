@@ -157,7 +157,7 @@ export function LibraryScreen(): React.JSX.Element {
     return (
       <Screen style={styles.screen} accessibilityLabel="Card Library Screen">
         <View style={styles.header}>
-          <Text variant="title" color="text">
+          <Text variant="title" color="text" accessibilityRole="header">
             My subjects
           </Text>
         </View>
@@ -177,7 +177,7 @@ export function LibraryScreen(): React.JSX.Element {
     return (
       <Screen style={styles.screen} accessibilityLabel="Card Library Screen">
         <View style={styles.header}>
-          <Text variant="title" color="text">
+          <Text variant="title" color="text" accessibilityRole="header">
             My subjects
           </Text>
         </View>
@@ -202,7 +202,7 @@ export function LibraryScreen(): React.JSX.Element {
   return (
     <Screen style={styles.screen} accessibilityLabel="Card Library Screen">
       <View style={styles.header}>
-        <Text variant="title" color="text">
+        <Text variant="title" color="text" accessibilityRole="header">
           My subjects
         </Text>
       </View>

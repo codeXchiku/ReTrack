@@ -20,7 +20,7 @@ export interface FlameBadgeProps {
  * Flame badge displaying a streak count and an icon with a subtle one-time scale pulse on mount.
  */
 export function FlameBadge({ streak, size = 'md' }: FlameBadgeProps): React.JSX.Element {
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const colors = tokens.colors;
   const reducedMotion = useReducedMotion();
   const scale = useSharedValue(1);
@@ -45,9 +45,16 @@ export function FlameBadge({ streak, size = 'md' }: FlameBadgeProps): React.JSX.
       style={[styles.container, { backgroundColor: colors.surfaceAlt }, animatedStyle]}
       accessibilityLabel={`Streak ${streak} ${streak === 1 ? 'day' : 'days'}`}
     >
-      <FlameIcon size={iconSize} color={colors.primary} />
+      <FlameIcon
+        size={iconSize}
+        color={isDark ? colors.primary : colors.text}
+      />
       <View style={styles.textWrapper}>
-        <Text variant={size === 'sm' ? 'caption' : 'body'} color="primary" style={styles.streakText}>
+        <Text
+          variant={size === 'sm' ? 'caption' : 'body'}
+          color={isDark ? 'primary' : 'text'}
+          style={styles.streakText}
+        >
           {streak}
         </Text>
       </View>

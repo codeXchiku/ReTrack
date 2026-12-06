@@ -13,6 +13,7 @@ import { Button, Screen, Text } from '@/core/ui';
 import { RootNavigator } from '@/navigation';
 import { AppProviders } from './AppProviders';
 import { bootstrap } from './bootstrap';
+import { RootErrorBoundary } from './RootErrorBoundary';
 
 type BootstrapState =
   | { status: 'loading' }
@@ -101,11 +102,15 @@ function AppContent(): React.JSX.Element {
 }
 
 export function App(): React.JSX.Element {
+  const [restartKey, setRestartKey] = useState(0);
+
   return (
     <SafeAreaProvider>
-      <AppProviders>
-        <AppContent />
-      </AppProviders>
+      <RootErrorBoundary onRestart={() => setRestartKey(k => k + 1)}>
+        <AppProviders key={restartKey}>
+          <AppContent key={restartKey} />
+        </AppProviders>
+      </RootErrorBoundary>
     </SafeAreaProvider>
   );
 }

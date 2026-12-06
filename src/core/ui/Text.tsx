@@ -1,5 +1,6 @@
 import React, { type ReactNode } from 'react';
 import {
+  type AccessibilityRole,
   Text as RNText,
   type StyleProp,
   StyleSheet,
@@ -13,6 +14,10 @@ export type TextProps = {
   color?: ColorToken;
   style?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
+  accessibilityRole?: AccessibilityRole;
+  accessibilityLiveRegion?: 'none' | 'polite' | 'assertive';
+  importantForAccessibility?: 'auto' | 'yes' | 'no' | 'no-hide-descendants';
+  maxFontSizeMultiplier?: number;
   numberOfLines?: number;
   ellipsizeMode?: 'head' | 'middle' | 'tail' | 'clip';
 };
@@ -26,6 +31,10 @@ export function Text({
   color = 'text',
   style,
   accessibilityLabel,
+  accessibilityRole,
+  accessibilityLiveRegion,
+  importantForAccessibility,
+  maxFontSizeMultiplier,
   numberOfLines,
   ellipsizeMode,
 }: TextProps): React.JSX.Element {
@@ -38,6 +47,10 @@ export function Text({
     <RNText
       style={[styles.base, variantStyle, { color: textColor }, style]}
       accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      importantForAccessibility={importantForAccessibility}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       numberOfLines={numberOfLines}
       ellipsizeMode={ellipsizeMode}
     >

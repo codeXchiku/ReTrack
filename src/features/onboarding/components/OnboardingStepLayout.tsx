@@ -46,7 +46,7 @@ export function OnboardingStepLayout({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
       style={styles.keyboardContainer}
       accessibilityLabel={accessibilityLabel ?? title}
     >
@@ -59,7 +59,12 @@ export function OnboardingStepLayout({
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.header, { marginTop: tokens.spacing.lg }]}>
-          <Text variant="title" color="text" style={styles.title}>
+          <Text
+            variant="title"
+            color="text"
+            accessibilityRole="header"
+            style={styles.title}
+          >
             {title}
           </Text>
           {body ? (

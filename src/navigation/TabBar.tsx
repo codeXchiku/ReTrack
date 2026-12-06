@@ -11,9 +11,10 @@ export function TabBar({
   navigation,
 }: BottomTabBarProps): React.JSX.Element {
   const insets = useSafeAreaInsets();
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const tabs = getTabs();
   const tabMap = new Map<string, TabDef>(tabs.map(t => [t.id, t]));
+  const bottomPadding = Math.max(insets.bottom, 8);
 
   return (
     <View
@@ -22,7 +23,8 @@ export function TabBar({
         {
           backgroundColor: tokens.colors.surface,
           borderTopColor: tokens.colors.border,
-          paddingBottom: Math.max(insets.bottom, 8),
+          paddingBottom: bottomPadding,
+          minHeight: 58 + bottomPadding,
         },
       ]}
       accessibilityRole="tablist"
@@ -31,7 +33,9 @@ export function TabBar({
         const isFocused = state.index === index;
         const tab = tabMap.get(route.name);
         const title = tab?.title ?? route.name;
-        const activeColor = tokens.colors.primary;
+        const activeColor = isDark
+          ? tokens.colors.primary
+          : tokens.colors.text;
         const inactiveColor = tokens.colors.textMuted;
         const color = isFocused ? activeColor : inactiveColor;
 
@@ -70,6 +74,14 @@ export function TabBar({
             accessibilityLabel={`${title} Tab`}
             hitSlop={4}
           >
+            {isFocused && !isDark ? (
+              <View
+                style={[
+                  styles.lightActiveIndicator,
+                  { backgroundColor: tokens.colors.primary },
+                ]}
+              />
+            ) : null}
             {tab?.icon && (
               <View style={styles.iconContainer}>
                 {tab.icon({ color, size: 24 })}
@@ -96,17 +108,24 @@ export function TabBar({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    height: 64,
+    paddingTop: 6,
     borderTopWidth: 1,
     alignItems: 'center',
     justifyContent: 'space-around',
   },
   tabButton: {
     flex: 1,
-    height: 48,
     minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
+  },
+  lightActiveIndicator: {
+    position: 'absolute',
+    top: -6,
+    width: 32,
+    height: 3,
+    borderRadius: 2,
   },
   iconContainer: {
     width: 24,
