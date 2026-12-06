@@ -36,6 +36,36 @@ jest.mock('react-native-haptic-feedback', () => ({
     trigger: jest.fn(),
   },
 }));
+jest.mock('react-native-fs', () => ({
+  CachesDirectoryPath: '/mock/cache',
+  DocumentDirectoryPath: '/mock/documents',
+  DownloadDirectoryPath: '/mock/download',
+  writeFile: jest.fn(async () => {}),
+  readFile: jest.fn(async () => ''),
+  unlink: jest.fn(async () => {}),
+  exists: jest.fn(async () => true),
+  stat: jest.fn(async () => ({ size: 100 })),
+}));
+jest.mock('@react-native-documents/picker', () => ({
+  pick: jest.fn(async () => []),
+  keepLocalCopy: jest.fn(async () => []),
+  errorCodes: {
+    OPERATION_CANCELED: 'OPERATION_CANCELED',
+    IN_PROGRESS: 'ASYNC_OP_IN_PROGRESS',
+    UNABLE_TO_OPEN_FILE_TYPE: 'UNABLE_TO_OPEN_FILE_TYPE',
+    NULL_PRESENTER: 'NULL_PRESENTER',
+  },
+  isErrorWithCode: jest.fn(
+    err => typeof err === 'object' && err !== null && 'code' in err,
+  ),
+  types: { allFiles: '*/*' },
+}));
+jest.mock('react-native-share', () => ({
+  __esModule: true,
+  default: {
+    open: jest.fn(async () => ({ success: true, message: 'shared' })),
+  },
+}));
 
 const { NativeModules } = require('react-native');
 NativeModules.DndModule = {

@@ -1,4 +1,5 @@
 import type { ComponentType, ReactElement } from 'react';
+import type { Db } from '../db';
 
 export type IconProps = { color: string; size: number };
 
@@ -42,8 +43,8 @@ export type BackupProvider = {
   id: string;
   order: number;
   export: () => Promise<unknown>;
-  clear: () => Promise<void>;
-  import: (data: unknown) => Promise<void>;
+  clear: (db: Db) => Promise<void>;
+  import: (data: unknown, db: Db) => Promise<void>;
 };
 
 export type FeatureManifest = {

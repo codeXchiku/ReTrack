@@ -6,10 +6,12 @@ import { AppearanceSection } from './components/AppearanceSection';
 import { FeedbackSection } from './components/FeedbackSection';
 import { GoalExamStep } from './components/GoalExamStep';
 import { GoalSection } from './components/GoalSection';
+import { settingsBackupProvider } from './data/backupProvider';
 import { SettingsScreen } from './screens/SettingsScreen';
 
 export const manifest: FeatureManifest = {
   id: 'settings',
+  backup: settingsBackupProvider,
   tabs: [
     {
       id: 'me',

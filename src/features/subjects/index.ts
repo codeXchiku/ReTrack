@@ -36,4 +36,9 @@ export {
   NO_SUBJECT_LABEL,
 } from './components/SubjectPicker';
 
+export {
+  validateSubjectsBackup,
+  type SubjectsValidationResult,
+} from './data/backupProvider';
+
 export { subjectColors } from '@/core/theme';

@@ -1,6 +1,7 @@
 import type { FeatureManifest } from '@/core/registry/types';
 import { CardsIcon } from '@/core/ui';
 import { BreakReviewCard } from './components/BreakReviewCard';
+import { cardsBackupProvider } from './data/backupProvider';
 import { CardEditorScreen } from './screens/CardEditorScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { QuickReviewScreen } from './screens/QuickReviewScreen';
@@ -44,6 +45,7 @@ export const manifest: FeatureManifest = {
       },
     ],
   },
+  backup: cardsBackupProvider,
   init: async () => {
     setupCardsListeners();
     await useCardsStore.getState().refresh();

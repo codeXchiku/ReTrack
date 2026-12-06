@@ -46,4 +46,9 @@ export {
   useSubjectTotals,
 } from './data/hooks';
 
+export {
+  validateSessionsBackup,
+  type SessionsValidationResult,
+} from './data/backupProvider';
+
 export { useSessionsStore } from './store/sessionsStore';
