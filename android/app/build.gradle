@@ -57,7 +57,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -93,6 +93,15 @@ android {
             keyPassword 'android'
         }
     }
+    splits {
+        abi {
+            reset()
+            // Avoid OOM in :app:packageDebug on low-RAM machines when packaging unstripped debug APKs
+            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains('debug') }
+            universalApk true
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+        }
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -102,6 +111,7 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }

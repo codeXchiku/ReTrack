@@ -19,7 +19,7 @@ export type RoundDotsProps = {
 /**
  * Visual indicator of Pomodoro rounds displaying filled, active, and pending dots.
  */
-export function RoundDots({
+function RoundDotsBase({
   totalRounds,
   currentRound = 1,
   phase = 'focus',
@@ -76,6 +76,8 @@ export function RoundDots({
     </View>
   );
 }
+
+export const RoundDots = React.memo(RoundDotsBase);
 
 const styles = StyleSheet.create({
   container: {

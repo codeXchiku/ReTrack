@@ -341,6 +341,7 @@ export function SubjectCardsScreen(): React.JSX.Element {
           initialNumToRender={15}
           maxToRenderPerBatch={15}
           windowSize={5}
+          removeClippedSubviews
         />
       )}
     </Screen>
