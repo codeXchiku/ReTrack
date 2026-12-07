@@ -10,9 +10,17 @@ import {
 } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { getScreens, getStartupRoute, getSubTabs, getTabs } from '@/core/registry';
-import { DevMenu } from '@/dev/DevMenu';
 import { SubTabBar } from './SubTabBar';
 import { TabBar } from './TabBar';
+
+function loadDevMenu(): React.ComponentType | null {
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
+    // Loaded dynamically under __DEV__ so Metro dead-code eliminates src/dev in release bundles.
+    const mod = require('@/dev/DevMenu') as { DevMenu: React.ComponentType };
+    return mod.DevMenu;
+  }
+  return null;
+}
 
 const Stack = createNativeStackNavigator();
 const BottomTab = createBottomTabNavigator();
@@ -100,7 +108,7 @@ const devMenuOptions = {
 
 export function RootNavigator(): React.JSX.Element {
   const screens = getScreens();
-  const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
+  const DevMenuComponent = loadDevMenu();
   const initialRouteName = getStartupRoute() ?? 'Tabs';
 
   return (
@@ -117,10 +125,10 @@ export function RootNavigator(): React.JSX.Element {
           options={screen.options}
         />
       ))}
-      {isDev && (
+      {DevMenuComponent && (
         <Stack.Screen
           name="DevMenu"
-          component={DevMenu}
+          component={DevMenuComponent}
           options={devMenuOptions}
         />
       )}

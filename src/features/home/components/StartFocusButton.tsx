@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { navigateTo } from '@/core/navigation';
 import { silenceDefaultSetting } from '@/core/prefs';
 import { spacing, useTheme } from '@/core/theme';
 import { showToast, Text } from '@/core/ui';
+import { useNow } from '@/core/time';
 import {
   buildConfig,
   focusController,
@@ -13,10 +15,31 @@ import {
   lastConfigSetting,
   type StartFocusError,
   useFocusActive,
-  useFocusNow,
 } from '@/features/focus';
 import { useSubject } from '@/features/subjects';
 import { startButtonLabels } from '../logic/homeText';
+
+function useOptionalIsFocused(): boolean {
+  const navigation = useContext(NavigationContext);
+  const [focused, setFocused] = useState<boolean>(() =>
+    navigation ? navigation.isFocused() : true,
+  );
+
+  useEffect(() => {
+    if (!navigation) {
+      return;
+    }
+    setFocused(navigation.isFocused());
+    const unsubFocus = navigation.addListener('focus', () => setFocused(true));
+    const unsubBlur = navigation.addListener('blur', () => setFocused(false));
+    return () => {
+      unsubFocus();
+      unsubBlur();
+    };
+  }, [navigation]);
+
+  return focused;
+}
 
 function formatStartFailureMessage(error: StartFocusError): string {
   if (error === 'already_active') {
@@ -31,7 +54,9 @@ function formatStartFailureMessage(error: StartFocusError): string {
 export function StartFocusButton(): React.JSX.Element {
   const { tokens } = useTheme();
   const active = useFocusActive();
-  const now = useFocusNow();
+  const isFocused = useOptionalIsFocused();
+  const isRunning = active?.status === 'running' && isFocused;
+  const now = useNow({ enabled: isRunning, intervalMs: 1000 });
   const lastConfig = lastConfigSetting.useValue();
 
   const subjectId = active

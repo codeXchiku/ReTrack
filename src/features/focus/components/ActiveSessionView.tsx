@@ -13,7 +13,6 @@ import { Slot } from '@/core/registry';
 import { spacing, useTheme } from '@/core/theme';
 import {
   Button,
-  ProgressRing,
   Screen,
   Text,
   confirm,
@@ -22,18 +21,12 @@ import { SubjectChip, getSubjectSync } from '@/features/subjects';
 import {
   awaitingNextTitle,
   phaseTitle,
-  roundLabel,
 } from '../logic/labels';
-import {
-  getElapsedMs,
-  getFocusedMs,
-  getProgress,
-  getRemainingMs,
-} from '../logic/selectors';
-import { formatClock, getStopDialogMessage } from '../logic/timerFormat';
+import { getFocusedMs } from '../logic/selectors';
+import { getStopDialogMessage } from '../logic/timerFormat';
 import type { TimerState } from '../logic/types';
 import { focusController } from '../services/focusController';
-import { useFocusNow } from '../hooks';
+import { CountdownRingClock, StopwatchClock } from './ActiveSessionClock';
 import { RoundDots } from './RoundDots';
 
 function ScreenKeepAwake(): null {
@@ -83,14 +76,13 @@ export type ActiveSessionViewProps = {
 
 /**
  * Active timer session screen component.
- * Re-renders once per second via useFocusNow while active.
- * Supports Countdown, Stopwatch, and full Pomodoro phase states.
+ * Static layout, badges, slots, and controls never re-render on 1s timer ticks;
+ * only the isolated clock readout re-renders once per second.
  */
 export function ActiveSessionView({
   state,
 }: ActiveSessionViewProps): React.JSX.Element {
   const { tokens, isDark } = useTheme();
-  const now = useFocusNow();
   const [isBusy, setIsBusy] = useState(false);
   const actionLockRef = useRef(false);
 
@@ -116,22 +108,6 @@ export function ActiveSessionView({
         ? tokens.colors.primary
         : tokens.colors.text
       : tokens.colors.success;
-
-  // Remaining / elapsed time & progress
-  const remainingMs = getRemainingMs(state, now);
-  const elapsedMs = getElapsedMs(state, now);
-  const progress = getProgress(state, now) ?? 0;
-  const remainingMinutes =
-    remainingMs !== null ? Math.max(0, Math.ceil(remainingMs / 60000)) : null;
-  const elapsedMinutes = Math.max(0, Math.floor(elapsedMs / 60000));
-  const timerA11yLabel =
-    remainingMinutes !== null
-      ? remainingMinutes === 1
-        ? '1 minute remaining'
-        : `${remainingMinutes} minutes remaining`
-      : elapsedMinutes === 1
-      ? '1 minute elapsed'
-      : `${elapsedMinutes} minutes elapsed`;
 
   // 250ms crossfade animation on phase/status change
   const fadeAnim = useSharedValue(1);
@@ -183,7 +159,8 @@ export function ActiveSessionView({
 
   const handleStop = () =>
     runLocked(async () => {
-      const focusedMs = getFocusedMs(state, now);
+      const currentNow = focusController.getClock().now();
+      const focusedMs = getFocusedMs(state, currentNow);
       const focusedSecs = Math.floor(focusedMs / 1000);
       const message = getStopDialogMessage(focusedSecs);
 
@@ -258,56 +235,14 @@ export function ActiveSessionView({
             </View>
           ) : isStopwatch ? (
             /* Stopwatch Display */
-            <View
-              style={styles.stopwatchContainer}
-              accessible
-              accessibilityLabel={timerA11yLabel}
-            >
-              <Text
-                variant="timer"
-                color="text"
-                maxFontSizeMultiplier={1.2}
-                importantForAccessibility="no"
-                style={styles.timerText}
-              >
-                {formatClock(elapsedMs, 'stopwatch')}
-              </Text>
+            <View style={styles.stopwatchContainer}>
+              <StopwatchClock state={state} />
               <PulsingDot isRunning={isRunning} />
             </View>
           ) : (
             /* Countdown / Pomodoro Progress Ring */
             <View style={styles.ringWrapper}>
-              <ProgressRing
-                progress={progress}
-                size={260}
-                strokeWidth={14}
-                color={phaseColor}
-                duration={900}
-                easing={Easing.linear}
-                accessibilityLabel={timerA11yLabel}
-                style={styles.ring}
-              >
-                <View style={styles.ringInner}>
-                  <Text
-                    variant="timer"
-                    color="text"
-                    maxFontSizeMultiplier={1.2}
-                    importantForAccessibility="no"
-                    style={styles.timerText}
-                  >
-                    {formatClock(remainingMs ?? 0, state.config.mode)}
-                  </Text>
-                  {isPomodoro && (
-                    <Text
-                      variant="caption"
-                      color="textMuted"
-                      style={styles.roundText}
-                    >
-                      {roundLabel(state)}
-                    </Text>
-                  )}
-                </View>
-              </ProgressRing>
+              <CountdownRingClock state={state} phaseColor={phaseColor} />
 
               {/* Round dots for Pomodoro */}
               {isPomodoro && (
@@ -453,21 +388,6 @@ const styles = StyleSheet.create({
   ringWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  ring: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringInner: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  timerText: {
-    textAlign: 'center',
-  },
-  roundText: {
-    marginTop: spacing.xs,
-    letterSpacing: 1,
   },
   dotsWrapper: {
     marginTop: spacing.md,

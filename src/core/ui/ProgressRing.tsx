@@ -33,7 +33,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 /**
  * Circular progress ring with animated SVG stroke and centered content slot.
  */
-export function ProgressRing({
+function ProgressRingBase({
   progress,
   size = 120,
   strokeWidth = 10,
@@ -50,6 +50,10 @@ export function ProgressRing({
   const animatedProgress = useSharedValue(clamped);
 
   useEffect(() => {
+    if (duration <= 0) {
+      animatedProgress.value = clamped;
+      return;
+    }
     animatedProgress.value = withTiming(clamped, {
       duration,
       ...(easing ? { easing } : {}),
@@ -110,6 +114,8 @@ export function ProgressRing({
     </View>
   );
 }
+
+export const ProgressRing = React.memo(ProgressRingBase);
 
 const styles = StyleSheet.create({
   container: {

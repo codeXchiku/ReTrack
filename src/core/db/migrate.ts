@@ -44,6 +44,21 @@ export async function runMigrations(
     }
   }
 
+  // Fast-path on subsequent launches: avoid schema_migrations DDL when already at latest version
+  if (migrations.length > 0) {
+    const latestExpectedId = migrations[migrations.length - 1]!.id;
+    try {
+      const latestRow = await db.queryOne<{ maxId: number | null }>(
+        'SELECT MAX(id) as maxId FROM schema_migrations;',
+      );
+      if (latestRow?.maxId === latestExpectedId) {
+        return;
+      }
+    } catch {
+      // Fresh database without schema_migrations table yet; fall through to full setup
+    }
+  }
+
   // Ensure schema_migrations table exists
   await db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
