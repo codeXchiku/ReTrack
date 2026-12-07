@@ -108,10 +108,47 @@ Study Dojo follows a strict modular feature architecture:
 4. **Decoupled Communication**: Features communicate solely via typed events on `src/core/events` or extension slots via `src/core/registry`. No direct state or cross-store coupling.
 5. **Pure Logic Separation**: Screens contain UI only. Business logic lives in `logic/` as pure, portable functions (no React Native imports) unit-tested with Jest. Database access lives only in `data/` repositories.
 
-### How to Add a Feature in 3 Steps
-1. **Create the Feature Folder**: Add `src/features/<name>` with `index.ts` (public API) and `feature.ts` declaring its `FeatureManifest` (declaring tabs, subTabs, screens, slots, backup, or init hooks).
-2. **Implement Logic & UI**: Build screens in `screens/`, components in `components/`, and business logic as pure functions in `logic/` with unit tests.
-3. **Register the Manifest**: Add the feature manifest to the `features` array in `src/app/features.ts`.
+### Adding a feature
+
+1. **Create the feature folder** (`src/features/<name>/`):
+   - `logic/` — pure TypeScript functions (no React Native or DB imports) covered by Jest unit tests.
+   - `data/` — SQLite repository calls (`getDb()`) and MMKV `createSetting(...)` preferences.
+   - `components/` & `screens/` — UI components/screens using theme tokens from `src/core/theme`.
+   - `index.ts` — the small public API barrel (cross-feature imports must only go through `index.ts`).
+2. **Declare the manifest** (`src/features/<name>/feature.ts`):
+   - Export `manifest: FeatureManifest` registering any `tabs`, `subTabs`, root `screens`, `slots`, `backup` provider, `startupRoute`, or `init()` hook.
+3. **Plug it in** (`src/app/features.ts`):
+   - Add **one import line** and **one array entry** to `features` in `src/app/features.ts`. Never edit `src/core` or other features to make room for a new feature.
+
+### Extension Points: Slots & Events
+
+**Slots** (`src/core/registry/types.ts`)
+
+| Slot | Hosted by | Filled by (current order) |
+|---|---|---|
+| `home.dashboard` | `HomeScreen` | _(open for future Home dashboard widgets)_ |
+| `focus.setupHints` | `SimpleTimerScreen`, `PomodoroScreen` | `silence` (permission hint, 10) |
+| `focus.activeBadges` | `ActiveSessionView` | `silence` (`Silence ON` / hint badge, 10) |
+| `focus.breakPanel` | `ActiveSessionView` (Pomodoro breaks) | `cards` (break quick review card, 10) |
+| `onboarding.steps` | `OnboardingScreen` | `onboarding` (10), `subjects` (20), `settings` (30), `silence` (40), `focus` (50) |
+| `settings.sections` | `SettingsScreen` | `settings` goal (5), `silence` (10), `subjects` (20), `settings` feedback (30), `settings` appearance (40), `backup` (50), `settings` about (90) |
+
+**Event bus** (`src/core/events/events.ts`)
+
+| Event | Payload | Emitted by | Used by |
+|---|---|---|---|
+| `focus/phaseStarted` | `{ sessionId, phase, endsAt, silence }` | `focus` controller | `silence`, notifications, feedback |
+| `focus/paused` | `{ sessionId }` | `focus` controller | `silence`, notifications |
+| `focus/resumed` | `{ sessionId, phase, endsAt, silence }` | `focus` controller | `silence`, notifications |
+| `focus/awaitingNext` | `{ sessionId, nextRound }` | `focus` controller | notifications, feedback |
+| `focus/stopped` | `{ sessionId }` | `focus` controller | `silence`, notifications |
+| `focus/finished` | `{ sessionId, focusedSecs, completed }` | `focus` controller | `silence`, notifications, feedback |
+| `sessions/saved` | `{ sessionId, day }` | `sessions` | sessions hooks, `stats` |
+| `cards/changed` | `{ subjectId }` | `cards` | card count hooks, `cards` library/review |
+| `cards/reviewed` | `{ cardId, rating }` | `cards` | `cards` library/review, `stats` |
+| `subjects/changed` | `{}` | `subjects` | `cards`, `stats`, `home` |
+| `subjects/deleted` | `{ subjectId }` | `subjects` | `cards`, `sessions`, `stats` |
+| `backup/restored` | `{}` | `backup` | all feature stores reload |
 
 ## Known limits
 
