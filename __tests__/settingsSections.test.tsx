@@ -72,9 +72,16 @@ describe('SD-025 Settings page & sections', () => {
     clearRegistry();
   });
 
-  it('registers all settings.sections in exact order', () => {
+  it('registers all built-in settings.sections in expected relative order', () => {
     const items = getSlotItems('settings.sections');
-    expect(items.map(item => ({ id: item.id, order: item.order }))).toEqual([
+    const summary = items.map(item => ({ id: item.id, order: item.order }));
+
+    // Extension slot remains open to new features; verify monotonic order and built-in section order.
+    for (let i = 1; i < summary.length; i += 1) {
+      expect(summary[i]!.order).toBeGreaterThanOrEqual(summary[i - 1]!.order);
+    }
+
+    const expectedBuiltIns = [
       { id: 'settings.goal', order: 5 },
       { id: 'silence.section', order: 10 },
       { id: 'subjects.manage', order: 20 },
@@ -82,7 +89,15 @@ describe('SD-025 Settings page & sections', () => {
       { id: 'settings.appearance', order: 40 },
       { id: 'backup.section', order: 50 },
       { id: 'settings.about', order: 90 },
-    ]);
+    ];
+    expect(summary).toEqual(expect.arrayContaining(expectedBuiltIns));
+
+    const indices = expectedBuiltIns.map(expected =>
+      summary.findIndex(item => item.id === expected.id),
+    );
+    for (let i = 1; i < indices.length; i += 1) {
+      expect(indices[i]).toBeGreaterThan(indices[i - 1]!);
+    }
   });
 
   it('SettingsScreen renders all sections in order plus offline footer', async () => {
