@@ -150,6 +150,7 @@ export function SubjectsStep({
               placeholder="Add your own..."
               maxLength={30}
               accessibilityLabel="Add custom subject input"
+              style={styles.customField}
             />
           </View>
           <Button
@@ -188,10 +189,13 @@ const styles = StyleSheet.create({
   },
   customRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   customInputWrap: {
     flex: 1,
+  },
+  customField: {
+    marginBottom: 0,
   },
   addButton: {
     height: 48,
