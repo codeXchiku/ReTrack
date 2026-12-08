@@ -1,112 +1,40 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# ReTrack (Study Dojo)
 
-# Getting Started
+**ReTrack** is a lightweight, **100% offline** Android focus timer and spaced-repetition flashcard app built with React Native CLI and strict TypeScript for exam preparation students. There are no accounts, no cloud sync, no ads, no analytics, and no `INTERNET` permission in release builds.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## What it does
 
-## Step 1: Start Metro
+- **Focus timers**: Countdown timer (`15m`/`30m`/`45m`/`60m`/custom), Stopwatch, and full 4-round Pomodoro cycles (`25m/5m/15m` or custom) with persistent background restoration (`MMKV`), screen keep-awake toggle, and live notification updates (`@notifee/react-native`).
+- **Automatic Do Not Disturb (Silence)**: Automatically enables Priority DND during active focus phases and restores previous DND state on pause, break, stop, completion, app relaunch, or scheduled backup alarm (`DndRestoreReceiver`).
+- **Spaced-repetition flashcards**: Create subjects and cards (`CardEditor`), browse paginated subject libraries (`SubjectCards`), review due & new cards (`ReviewSession` with `Forgot` / `Hard` / `Easy` scheduling and forgotten-card re-queuing), and run 5-card `Quick review` sessions during Pomodoro breaks.
+- **Home & Stats**: Daily goal progress ring, 10-minute qualifying streak tracker, target exam countdown chip, weekly `M..S` bar chart, per-subject split bar, and 4-week streak grid (`react-native-svg`).
+- **Offline JSON backup**: Export all subjects, sessions, cards, reviews, and allow-listed preferences into a single portable `.json` file (`react-native-share`) and restore atomically inside one SQLite transaction (`@react-native-documents/picker` + `op-sqlite`).
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Folder structure
 
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```text
+android/                     Native Android project (MainActivity, DndModule/DndRestoreReceiver, Gradle, R8)
+docs/                        BUILD_PROMPTS.md & TEST_PLAN.md
+__tests__/                   Jest unit, architecture, contrast, and render-isolation suites
+src/
+  app/                       App root, RootErrorBoundary, bootstrap(), and features.ts registry list
+  navigation/                Bottom tabs (Home, Focus, Cards, Me), sub-tabs, and RootNavigator
+  core/                      Shared infrastructure (db + migrations, events, navigation, registry,
+                             storage, theme, time, ui, haptics, utils)
+  dev/                       __DEV__-only DevMenu, UiGallery, BackupDevCard, and stats seeder
+  features/                  Self-contained vertical feature slices:
+    backup/  cards/  focus/  home/  onboarding/  sessions/  settings/  silence/  stats/  subjects/
 ```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
-
 
 ## Architecture
 
-Study Dojo follows a strict modular feature architecture:
+Study Dojo enforces 5 non-negotiable architectural rules (verified automatically by `eslint` and `__tests__/architecture.test.ts`):
 
-### 5 Core Architectural Rules
 1. **Isolated Core**: `src/core` must never import from `src/features`.
-2. **Public API Boundaries**: A feature may import `src/core/*` and other features only through their `index.ts`. Never import another feature's inner files.
-3. **Registry-Driven Integration**: Features are plugged in only by adding one line in `src/app/features.ts`. Never edit another feature to make room for a new one.
-4. **Decoupled Communication**: Features communicate solely via typed events on `src/core/events` or extension slots via `src/core/registry`. No direct state or cross-store coupling.
-5. **Pure Logic Separation**: Screens contain UI only. Business logic lives in `logic/` as pure, portable functions (no React Native imports) unit-tested with Jest. Database access lives only in `data/` repositories.
+2. **Public API Boundaries**: A feature may import `src/core/*` and other features **only** through their `index.ts`. Never import another feature's inner files.
+3. **Registry-Driven Integration**: New features plug in **only** by adding one import and one entry in `src/app/features.ts`. Never edit `src/core` or other features to make room for a new one.
+4. **Decoupled Communication**: Cross-feature communication goes exclusively through typed events on `src/core/events` (`eventBus`) or UI extension `Slot`s in `src/core/registry`.
+5. **Pure Logic Separation**: Screens hold UI only. Business logic lives in `logic/` as pure functions (no React Native or DB imports) unit-tested with Jest; SQLite access lives only in `data/` repositories.
 
 ### Adding a feature
 
@@ -120,7 +48,7 @@ Study Dojo follows a strict modular feature architecture:
 3. **Plug it in** (`src/app/features.ts`):
    - Add **one import line** and **one array entry** to `features` in `src/app/features.ts`. Never edit `src/core` or other features to make room for a new feature.
 
-### Extension Points: Slots & Events
+### Reference Tables: Slots, Events & Migrations
 
 **Slots** (`src/core/registry/types.ts`)
 
@@ -150,15 +78,76 @@ Study Dojo follows a strict modular feature architecture:
 | `subjects/deleted` | `{ subjectId }` | `subjects` | `cards`, `sessions`, `stats` |
 | `backup/restored` | `{}` | `backup` | all feature stores reload |
 
-## Known limits
+**Database migrations** (`src/core/db/migrations/`, forward-only)
 
-- **Background Alarm Delivery in Doze Mode**: Phase completion alerts scheduled via Android's AlarmManager (`allowWhileIdle: true`) use inexact alarms to respect system battery optimizations without requiring the sensitive `SCHEDULE_EXACT_ALARM` special permission on Android 12+. Consequently, while an ongoing notification displays a continuous live countdown in the status bar, the audible/vibrating completion alert may be delayed by a few minutes when a device is deep in Android Doze mode on certain OEM power management configurations.
+| ID | File | Creates | Ticket |
+|---|---|---|---|
+| 0001 | `0001_app_meta.ts` | `app_meta` | SD-004 |
+| 0002 | `0002_subjects.ts` | `subjects` | SD-006 |
+| 0003 | `0003_sessions.ts` | `sessions` | SD-009 |
+| 0004 | `0004_cards.ts` | `cards` | SD-017 |
+| 0005 | `0005_reviews.ts` | `reviews` | SD-017 |
 
 ## Backup format
 
-Study Dojo exports user data as a single UTF-8 JSON file (`max 20 MB`) with the structure `{ "app": "study-dojo", "format": 1, "schemaVersion": <number>, "exportedAt": <epochMs>, "data": { "<providerId>": <payload> } }`, containing `subjects`, `sessions`, `cards` (`{ cards, reviews }`), and allow-listed `settings` MMKV preferences (never `focus.activeState`).
+Exports are written as a single UTF-8 JSON file (`max 20 MB`):
 
-How a new feature adds a `BackupProvider`:
-1. Implement a `BackupProvider` (`{ id, order, export, clear(db), import(data, db) }`) with strict hand-written payload validation.
-2. Attach it to `backup:` on the feature's `FeatureManifest` in `src/features/<name>/feature.ts`.
-3. Register the manifest in `src/app/features.ts` — the backup engine automatically includes it in exports and atomic `db.transaction` restores.
+```json
+{
+  "app": "study-dojo",
+  "format": 1,
+  "schemaVersion": 5,
+  "exportedAt": 1733500000000,
+  "data": {
+    "subjects": [],
+    "sessions": [],
+    "cards": { "cards": [], "reviews": [] },
+    "settings": {}
+  }
+}
+```
+
+- Active sessions refuse backup restore cleanly.
+- Imports validate envelope + schema + per-provider payloads before running an atomic SQLite `clear` + `import` inside one transaction (`focus.activeState` is never overwritten).
+
+## Build & test commands
+
+```sh
+# Install JS dependencies
+npm install
+
+# Run static typecheck, ESLint (including architecture boundaries), and Jest tests
+npm run check
+
+# Run full regression checklist manually
+# See docs/TEST_PLAN.md
+
+# Debug build + Metro (requires ANDROID_HOME set)
+npm start
+npm run android
+
+# Release APK splits (arm64-v8a, armeabi-v7a, x86, x86_64, universal)
+cd android && ./gradlew assembleRelease
+
+# Release Android App Bundle (AAB for Google Play)
+cd android && ./gradlew bundleRelease
+```
+
+Release outputs live under:
+- `android/app/build/outputs/apk/release/` (per-ABI APKs + `app-universal-release.apk`)
+- `android/app/build/outputs/bundle/release/app-release.aab`
+
+Signing is read automatically from a git-ignored `android/keystore.properties` (or `~/.gradle/gradle.properties` `MYAPP_UPLOAD_*` properties), falling back to the debug keystore if no release keystore is configured yet.
+
+## Known limits
+
+- **Inexact alarms in Doze mode**: Phase alerts and DND restore backup alarms use `allowWhileIdle` inexact alarms to avoid requiring the restricted `SCHEDULE_EXACT_ALARM` permission on Android 12+. Deep Doze may delay background completion sounds/alerts by a few minutes while the live foreground notification continues updating.
+- **Android-only Silence (DND)**: System Do Not Disturb control (`NotificationManager.setInterruptionFilter`) is implemented for Android only (`SilenceSection` notes this directly in UI).
+- **OEM battery savers**: Aggressive background killing on Xiaomi (MIUI/HyperOS), Oppo/Realme (ColorOS), Vivo (Funtouch/OriginOS), or Samsung OneUI may throttle background services unless ReTrack is excluded from OEM battery restrictions.
+
+## Next ideas (not built)
+
+- Guided iOS Focus / Shortcuts setup instructions (since iOS forbids third-party DND toggling).
+- Optional on-device distracting-app blocker integration during focus phases.
+- Image attachments on flashcard fronts/backs stored locally under app data.
+- Android home-screen widgets for streak progress, daily goal ring, and quick focus start.

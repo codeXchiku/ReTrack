@@ -113,7 +113,7 @@ describe('SD-025 Settings page & sections', () => {
     const idxFeedback = renderedText.indexOf('FEEDBACK');
     const idxAppearance = renderedText.indexOf('APPEARANCE');
     const idxAbout = renderedText.indexOf('ABOUT');
-    const idxFooter = renderedText.indexOf('v0.0.1 - 100% offline - no account');
+    const idxFooter = renderedText.indexOf('v1.0.0 - 100% offline - no account');
 
     expect(idxGoals).toBeGreaterThan(-1);
     expect(idxSilence).toBeGreaterThan(idxGoals);

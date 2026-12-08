@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Original ReTrack foreground emblem: rounded yellow focus clock + open book pages -->
+    <path
+        android:fillColor="#FFD23F"
+        android:pathData="M54,24c16.57,0 30,13.43 30,30s-13.43,30 -30,30 -30,-13.43 -30,-30 13.43,-30 30,-30zM54,31c-12.7,0 -23,10.3 -23,23s10.3,23 23,23 23,-10.3 23,-23 -10.3,-23 -23,-23z" />
+    <!-- Clock hands -->
+    <path
+        android:strokeColor="#FFD23F"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,40L54,54L64,60" />
+    <!-- Subtle open-book arc base inside bottom of dial -->
+    <path
+        android:strokeColor="#FFD23F"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M41,66Q47.5,63 54,66Q60.5,63 67,66" />
+</vector>
