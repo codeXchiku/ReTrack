@@ -47,6 +47,7 @@ import {
   useSilenceStore,
   type DndStatus,
 } from '@/features/silence';
+import { TodosPlaygroundCard } from '@/features/todos';
 import { BackupDevCard } from './BackupDevCard';
 import { StatsPlaygroundCard } from './StatsPlaygroundCard';
 import { UiGallery } from './UiGallery';
@@ -773,6 +774,8 @@ export function DevMenu(): React.JSX.Element {
           accessibilityLabel="Delete all cards"
         />
       </Card>
+
+      <TodosPlaygroundCard />
 
       <View style={styles.footer}>
         <Button

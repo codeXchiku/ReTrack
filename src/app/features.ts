@@ -7,6 +7,7 @@
 import type { FeatureManifest } from '@/core/registry/types';
 import { manifest as backupManifest } from '@/features/backup/feature';
 import { manifest as cardsManifest } from '@/features/cards/feature';
+import { manifest as todosManifest } from '@/features/todos/feature';
 import { manifest as focusManifest } from '@/features/focus/feature';
 import { manifest as homeManifest } from '@/features/home/feature';
 import { manifest as onboardingManifest } from '@/features/onboarding/feature';
@@ -21,6 +22,7 @@ export const features: FeatureManifest[] = [
   focusManifest,
   silenceManifest,
   cardsManifest,
+  todosManifest,
   subjectsManifest,
   sessionsManifest,
   statsManifest,

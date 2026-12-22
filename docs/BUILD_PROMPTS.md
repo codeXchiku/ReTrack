@@ -1903,6 +1903,7 @@ Run the Test & Fix loop from AGENTS.md, then give the Ticket Report and stop.
 | 0003 | 0003_sessions | sessions | SD-009 |
 | 0004 | 0004_cards | cards | SD-017 |
 | 0005 | 0005_reviews | reviews | SD-017 |
+| 0006 | 0006_todos | todos | SD-032 |
 
 **Event bus**
 
@@ -1913,19 +1914,20 @@ Run the Test & Fix loop from AGENTS.md, then give the Ticket Report and stop.
 | cards/changed, cards/reviewed | cards | counts hooks, stats, home |
 | subjects/changed, subjects/deleted | subjects | cards, stats, home |
 | backup/restored | backup | all stores reload |
+| todos/changed | todos | TodoDay, TodoHistory, TodayTodoCard, EarlierTodosSection |
 
 **Slots**
 
 | Slot | Hosted by | Filled by |
 |---|---|---|
-| home.dashboard | Home | (future widgets) |
+| home.dashboard | Home | todos.today (todos, 10), todos.earlier (todos, 11) |
 | focus.setupHints | Simple + Pomodoro forms | silence (permission hint) |
 | focus.activeBadges | Active session view | silence (Silence ON badge) |
 | focus.breakPanel | Break view | cards (quick review) |
 | onboarding.steps | Onboarding | onboarding (10), subjects (20), settings (30), silence (40), focus notifications (50) |
 | settings.sections | Settings page | settings goal (5), silence (10), subjects (20), feedback (30), appearance (40), backup (50), about (90) |
 
-**Root screens** (registered by features): Onboarding, ManageSubjects, SubjectCards, CardEditor, QuickReview, and dev-only DevMenu.
+**Root screens** (registered by features): Onboarding, ManageSubjects, SubjectCards, CardEditor, QuickReview, TodoDay, TodoHistory, TodoEditor, and dev-only DevMenu.
 
 **Main storage keys (MMKV)**: settings.dailyGoalMin, settings.examName, settings.examDate, onboarding.done, focus.lastConfig, focus.activeState, cards.lastSubjectId, backup.lastExportAt, prefs (themeMode, hapticsEnabled, soundEnabled, silenceDefault).
 
