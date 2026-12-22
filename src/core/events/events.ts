@@ -24,6 +24,7 @@ export type AppEvents = {
   'cards/reviewed': { cardId: string; rating: 'forgot' | 'hard' | 'easy' };
   'subjects/changed': Record<string, never>;
   'subjects/deleted': { subjectId: string };
+  'todos/changed': { day: string };
   'backup/restored': Record<string, never>;
 };
 

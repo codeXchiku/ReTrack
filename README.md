@@ -54,7 +54,7 @@ Study Dojo enforces 5 non-negotiable architectural rules (verified automatically
 
 | Slot | Hosted by | Filled by (current order) |
 |---|---|---|
-| `home.dashboard` | `HomeScreen` | _(open for future Home dashboard widgets)_ |
+| `home.dashboard` | `HomeScreen` | `todos.today` (`todos`, 10), `todos.earlier` (`todos`, 11) |
 | `focus.setupHints` | `SimpleTimerScreen`, `PomodoroScreen` | `silence` (permission hint, 10) |
 | `focus.activeBadges` | `ActiveSessionView` | `silence` (`Silence ON` / hint badge, 10) |
 | `focus.breakPanel` | `ActiveSessionView` (Pomodoro breaks) | `cards` (break quick review card, 10) |
@@ -77,6 +77,7 @@ Study Dojo enforces 5 non-negotiable architectural rules (verified automatically
 | `subjects/changed` | `{}` | `subjects` | `cards`, `stats`, `home` |
 | `subjects/deleted` | `{ subjectId }` | `subjects` | `cards`, `sessions`, `stats` |
 | `backup/restored` | `{}` | `backup` | all feature stores reload |
+| `todos/changed` | `{ day: string }` | `todos` | `useDayTodos`, `usePendingPastDays`, `useHistoryDays` |
 
 **Database migrations** (`src/core/db/migrations/`, forward-only)
 
@@ -87,6 +88,7 @@ Study Dojo enforces 5 non-negotiable architectural rules (verified automatically
 | 0003 | `0003_sessions.ts` | `sessions` | SD-009 |
 | 0004 | `0004_cards.ts` | `cards` | SD-017 |
 | 0005 | `0005_reviews.ts` | `reviews` | SD-017 |
+| 0006 | `0006_todos.ts` | `todos` | SD-032 |
 
 ## Backup format
 

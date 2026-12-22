@@ -10,6 +10,7 @@ import {
 } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { getScreens, getStartupRoute, getSubTabs, getTabs } from '@/core/registry';
+import { ScreenEdgesProvider } from '@/core/ui';
 import { SubTabBar } from './SubTabBar';
 import { TabBar } from './TabBar';
 
@@ -51,19 +52,21 @@ function TabSubHost({ route }: TabSubHostProps): React.JSX.Element {
   const subTabs = getSubTabs(route.name);
 
   return (
-    <TopTab.Navigator
-      tabBar={renderSubTabBar}
-      screenOptions={topTabScreenOptions}
-    >
-      {subTabs.map(subTab => (
-        <TopTab.Screen
-          key={subTab.id}
-          name={subTab.id}
-          component={subTab.component}
-          options={{ title: subTab.title }}
-        />
-      ))}
-    </TopTab.Navigator>
+    <ScreenEdgesProvider top={false} bottom={false}>
+      <TopTab.Navigator
+        tabBar={renderSubTabBar}
+        screenOptions={topTabScreenOptions}
+      >
+        {subTabs.map(subTab => (
+          <TopTab.Screen
+            key={subTab.id}
+            name={subTab.id}
+            component={subTab.component}
+            options={{ title: subTab.title }}
+          />
+        ))}
+      </TopTab.Navigator>
+    </ScreenEdgesProvider>
   );
 }
 
@@ -76,25 +79,27 @@ function TabsNavigator(): React.JSX.Element {
   const tabs = getTabs();
 
   return (
-    <BottomTab.Navigator
-      backBehavior="history"
-      tabBar={renderTabBar}
-      screenOptions={bottomTabScreenOptions}
-    >
-      {tabs.map(tab => {
-        const subTabs = getSubTabs(tab.id);
-        const Component = subTabs.length > 0 ? TabSubHost : tab.component ?? EmptyScreen;
+    <ScreenEdgesProvider bottom={false}>
+      <BottomTab.Navigator
+        backBehavior="history"
+        tabBar={renderTabBar}
+        screenOptions={bottomTabScreenOptions}
+      >
+        {tabs.map(tab => {
+          const subTabs = getSubTabs(tab.id);
+          const Component = subTabs.length > 0 ? TabSubHost : tab.component ?? EmptyScreen;
 
-        return (
-          <BottomTab.Screen
-            key={tab.id}
-            name={tab.id}
-            component={Component}
-            options={{ title: tab.title }}
-          />
-        );
-      })}
-    </BottomTab.Navigator>
+          return (
+            <BottomTab.Screen
+              key={tab.id}
+              name={tab.id}
+              component={Component}
+              options={{ title: tab.title }}
+            />
+          );
+        })}
+      </BottomTab.Navigator>
+    </ScreenEdgesProvider>
   );
 }
 
